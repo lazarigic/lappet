@@ -6,9 +6,12 @@ and it opens; move away and it folds back.
 
 ![Lappet opening and switching through its five workspaces, with sample data](docs/demo.gif)
 
-Lappet is free and open source (MIT). It was built as a personal utility and is shared so you can
-run it as it is or change it into your own tool, by hand or with a coding agent.
-[AGENTS.md](AGENTS.md) has the code map and step-by-step recipes for the usual changes.
+Lappet is one of a small set of free Mac productivity tools that
+[Lazar Igić](https://lazarigic.com) built for his own use and shares as they are. The other one is
+[Kilter](https://github.com/lazarigic/kilter), a keyboard window arranger.
+
+It is open source (MIT): run it as it is or change it into your own tool, by hand or with a coding
+agent. [AGENTS.md](AGENTS.md) has the code map and step-by-step recipes for the usual changes.
 
 ## Try it in two minutes
 
