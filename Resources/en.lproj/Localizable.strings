@@ -1,0 +1,2 @@
+/* English is the base language: the keys passed to L() in the sources are the English text,
+   so this table is empty on purpose. To add a language, copy sr-Latn.lproj and translate the values. */

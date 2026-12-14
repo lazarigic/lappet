@@ -1,0 +1,3 @@
+import LappetCore
+
+LappetApp.run()

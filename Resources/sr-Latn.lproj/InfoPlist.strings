@@ -1,0 +1,9 @@
+/* Serbian (Latin): the texts macOS shows when it asks for a permission. */
+
+"NSCalendarsFullAccessUsageDescription" = "Lappet prikazuje današnje događaje u notch-u, sa dugmetom za ulazak na video poziv.";
+"NSCalendarsUsageDescription" = "Lappet prikazuje današnje događaje u notch-u.";
+"NSCameraUsageDescription" = "Lappet koristi kameru samo za Ogledalo, da se pogledaš pre poziva. Ništa se ne snima i ne šalje.";
+"NSLocationUsageDescription" = "Lappet koristi približnu lokaciju, zaokruženu na oko 10 km, za vremensku prognozu u notch-u.";
+"NSLocationWhenInUseUsageDescription" = "Lappet koristi približnu lokaciju, zaokruženu na oko 10 km, za vremensku prognozu u notch-u.";
+"NSRemindersFullAccessUsageDescription" = "Lappet čuva zadatke iz notch-a u listi Lappet u Podsetnicima, da ih vidiš i na drugim uređajima.";
+"NSRemindersUsageDescription" = "Lappet čuva zadatke iz notch-a u Podsetnicima, da ih vidiš i na drugim uređajima.";

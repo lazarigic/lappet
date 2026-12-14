@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Lappet</string>
+	<key>CFBundleExecutable</key>
+	<string>Lappet</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.lazarigic.Lappet</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Lappet</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 Lazar Igić. MIT License.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Lappet shows today's events in the notch, with a button to join video calls.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Lappet shows today's events in the notch.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Lappet uses the camera only for Mirror, a live preview to check how you look before a call. Nothing is recorded or sent anywhere.</string>
+	<key>NSLocationUsageDescription</key>
+	<string>Lappet uses your approximate location, rounded to about 10 km, for the weather forecast in the notch.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Lappet uses your approximate location, rounded to about 10 km, for the weather forecast in the notch.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Lappet keeps the tasks you add in the notch in a Reminders list named Lappet, so they also appear on your other devices.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Lappet keeps the tasks you add in the notch in Reminders, so they also appear on your other devices.</string>
+</dict>
+</plist>
