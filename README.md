@@ -1,8 +1,8 @@
 # Lappet
 
-A small Mac app that puts a panel in the space around the MacBook notch: music controls, today's
-meetings, a file tray, clipboard history, notes, tasks and timers. Move the pointer to the notch
-and it opens; move away and it folds back.
+A small Mac app that puts a panel in the space around the MacBook notch: a Pomodoro timer, music
+controls, today's meetings, a file tray, clipboard history, notes and tasks. Move the pointer to
+the notch and it opens; move away and it folds back.
 
 ![Lappet opening and switching through its five workspaces, with sample data](docs/demo.gif)
 
@@ -54,6 +54,18 @@ there) and starts it.
   date, and the next hours when the day is free.
 * **Mirror.** A live camera preview to check how you look before a call.
 
+### Pomodoro and timers
+
+![Timer workspace with a Pomodoro focus round running](docs/timer.png)
+
+* **Pomodoro.** 25 minutes of focus, then a 5 minute break, with a 15 minute break after the
+  fourth round. The ring shows the time left and the dots show which round you are in; you can
+  pause, skip ahead or start over. Fold the panel away and the time left shows beside the notch
+  (if another timer ends sooner, that one shows first). When a round ends the panel opens with a
+  sound and offers to start the next one, so a break begins when you say so.
+* **Timers.** Countdowns for everything else, several at once. When one ends the panel opens the
+  same way and offers to repeat it.
+
 ### Tray
 
 ![Tray workspace](docs/tray.png)
@@ -77,13 +89,6 @@ mark as secret are skipped. You can turn the history off in Settings.
 A few quick notes and a task list. Tasks stay on the Mac until you connect Reminders; after that
 they live in a Reminders list named Lappet, so they also show up on your other devices when your
 Reminders sync through iCloud. If you already have a list with that name, Lappet uses it.
-
-### Timer
-
-![Timer workspace](docs/timer.png)
-
-Countdown timers and a Pomodoro clock (25 minutes of focus, 5 minute breaks, a 15 minute break
-after four rounds). When one ends the panel opens with a sound and offers to repeat it.
 
 ### Beside the closed notch
 
