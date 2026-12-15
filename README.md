@@ -2,9 +2,9 @@
 
 # Lappet
 
-A small Mac app that puts a panel in the space around the MacBook notch: a Pomodoro timer, music
-controls, today's meetings, a file tray, clipboard history, notes and tasks. Move the pointer to
-the notch and it opens; move away and it folds back.
+A small Mac app that puts a panel in the space around the MacBook notch: music controls, today's
+meetings, a file tray, clipboard history, notes, tasks and timers, Pomodoro included. Move the
+pointer to the notch and it opens; move away and it folds back.
 
 ![Lappet opening and switching through its five workspaces, with sample data](docs/demo.gif)
 
