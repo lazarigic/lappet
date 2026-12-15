@@ -84,7 +84,7 @@ Resources/
   sr-Latn.lproj/              Serbian: Localizable.strings and InfoPlist.strings
 scripts/
   build.sh                    assembles and signs the app bundle
-  make_icon.swift             draws the icon in code
+  make_icon.swift             draws the icon in code (docs/icon.png is a 512 px copy for the README)
   capture.sh, record.swift    README media from demo mode
 Tests/LappetCoreTests/        XCTest
 docs/                         README images

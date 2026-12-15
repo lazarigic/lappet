@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="128" height="128" alt="Lappet app icon">
+
 # Lappet
 
 A small Mac app that puts a panel in the space around the MacBook notch: a Pomodoro timer, music
