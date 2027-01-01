@@ -15,6 +15,7 @@ scripts/build.sh                         # build/Lappet.app: app + Now Playing h
 open build/Lappet.app --args --demo      # run with sample data
 build/Lappet.app/Contents/MacOS/Lappet --send open:notes   # drive the running app
 build/Lappet.app/Contents/MacOS/Lappet --send quit
+scripts/release.sh                       # build/release: the zip files and checksums of a release
 scripts/capture.sh                       # regenerate docs/*.png and docs/demo.gif (demo mode)
 ```
 
@@ -81,13 +82,17 @@ Helper/
 Resources/
   Info.plist                  bundle info and the permission texts (English)
   en.lproj/                   empty on purpose: English strings are the keys
+  Lappet.entitlements         used only for Developer ID builds
   sr-Latn.lproj/              Serbian: Localizable.strings and InfoPlist.strings
 scripts/
   build.sh                    assembles and signs the app bundle
+  release.sh                  release files: zip, stable-name zip, checksums; optional notarization
+  make_button.swift           draws the README download button (docs/download.svg)
   make_icon.swift             draws the icon in code (docs/icon.png is a 512 px copy for the README)
   capture.sh, record.swift    README media from demo mode
 Tests/LappetCoreTests/        XCTest
-docs/                         README images
+docs/                         README images, building.md (build, demo mode, releases), scripting.md
+install.sh                    the one-line installer; downloads and verifies the latest release
 ```
 
 How the pieces talk: every service is an `ObservableObject` owned by `Services`. Views observe the
@@ -239,7 +244,7 @@ There are two directions.
 **Another tool drives Lappet.** The app listens for commands
 (`NotchWindowController.handle(command:)`, sent with `Lappet --send <command>`, which posts the
 distributed notification `lappet.command`). To add one, add a `case` to the `switch` there and a
-row to the Scripting table in the README. Example, a command that adds a task from a script:
+row to the table in `docs/scripting.md`. Example, a command that adds a task from a script:
 
 ```swift
 case "task":
@@ -323,6 +328,6 @@ fallback.
   clicked (`prepareKeyFocus`), so typing in Notes does not steal focus from the app below until
   then.
 * **Ad-hoc signing forgets permissions.** Each rebuild is a new signature, and macOS asks again.
-  See "Build and run" in the README for signing with a certificate.
+  See `docs/building.md` for signing with a certificate.
 * **Tests cannot see the bundle.** `L()` falls back to the English key outside the app bundle, so
   tests always see English.

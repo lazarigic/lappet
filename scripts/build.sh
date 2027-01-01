@@ -3,6 +3,7 @@
 #
 #   scripts/build.sh             build the app
 #   scripts/build.sh --install   build, copy to /Applications and start it
+#   scripts/build.sh --universal build for Apple Silicon and Intel (scripts/release.sh uses this)
 #
 # Signing: ad-hoc by default, which is enough to run the app on this Mac. macOS ties the
 # permissions you grant (Calendar, Reminders, Location, Camera, Accessibility) to the signature,
@@ -12,6 +13,8 @@
 #   LAPPET_SIGN_IDENTITY="My Code Signing Cert" scripts/build.sh
 #
 # (Keychain Access > Certificate Assistant > Create a Certificate, type "Code Signing".)
+# A "Developer ID Application" certificate also turns on the hardened runtime and a secure
+# timestamp, which notarization requires. See scripts/release.sh.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -22,13 +25,26 @@ BUNDLE_ID="com.lazarigic.Lappet"
 BUILD="$ROOT/build"
 APP="$BUILD/$APP_NAME.app"
 
+INSTALL=0
+ARCHS=()
+for option in "$@"; do
+    case "$option" in
+        --install) INSTALL=1 ;;
+        --universal) ARCHS=(--arch arm64 --arch x86_64) ;;
+        *) echo "✗ Unknown option: $option" >&2; exit 2 ;;
+    esac
+done
+# macOS ships bash 3.2, where "set -u" rejects an empty array: hence ${ARCHS[@]+...} below.
+
 echo "▸ Building the Swift app"
-swift build -c release
-BIN="$(swift build -c release --show-bin-path)/$APP_NAME"
+swift build -c release ${ARCHS[@]+"${ARCHS[@]}"}
+BIN="$(swift build -c release ${ARCHS[@]+"${ARCHS[@]}"} --show-bin-path)/$APP_NAME"
 
 echo "▸ Building the Now Playing helper"
 mkdir -p "$BUILD"
-clang -dynamiclib -fobjc-arc -O2 -Wall -mmacosx-version-min=14.0 \
+HELPER_ARCHS=()
+if [ "${#ARCHS[@]}" -gt 0 ]; then HELPER_ARCHS=(-arch arm64 -arch x86_64); fi
+clang ${HELPER_ARCHS[@]+"${HELPER_ARCHS[@]}"} -dynamiclib -fobjc-arc -O2 -Wall -mmacosx-version-min=14.0 \
     -framework Foundation -o "$BUILD/libLappetMedia.dylib" Helper/LappetMediaBridge.m
 
 echo "▸ Drawing the icon"
@@ -62,14 +78,24 @@ if [ "$SIGN_ID" = "-" ]; then
 else
     echo "▸ Signing ($SIGN_ID)"
 fi
-codesign --force --sign "$SIGN_ID" "$APP/Contents/Resources/libLappetMedia.dylib"
-codesign --force --sign "$SIGN_ID" --identifier "$BUNDLE_ID" "$APP"
+SIGN_FLAGS=()
+APP_FLAGS=()
+case "$SIGN_ID" in
+    "Developer ID Application"*)
+        SIGN_FLAGS=(--options runtime --timestamp)
+        APP_FLAGS=(--entitlements Resources/Lappet.entitlements)
+        ;;
+esac
+codesign --force --sign "$SIGN_ID" ${SIGN_FLAGS[@]+"${SIGN_FLAGS[@]}"} \
+    "$APP/Contents/Resources/libLappetMedia.dylib"
+codesign --force --sign "$SIGN_ID" ${SIGN_FLAGS[@]+"${SIGN_FLAGS[@]}"} ${APP_FLAGS[@]+"${APP_FLAGS[@]}"} \
+    --identifier "$BUNDLE_ID" "$APP"
 codesign --verify --deep "$APP"
 
 echo "✓ Built $APP"
 echo "  Try it with sample data:  open \"$APP\" --args --demo"
 
-if [ "${1:-}" = "--install" ]; then
+if [ "$INSTALL" = 1 ]; then
     # /Applications when this account may write there, otherwise the personal Applications folder.
     INSTALL_DIR="/Applications"
     if [ ! -w "$INSTALL_DIR" ]; then

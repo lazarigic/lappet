@@ -69,7 +69,7 @@ enum AppDefaults {
 }
 
 /// Commands other tools can send to the running app.
-/// See "Scripting" in the README for the list.
+/// See docs/scripting.md for the list.
 enum RemoteCommand {
     static let notification = Notification.Name("lappet.command")
 

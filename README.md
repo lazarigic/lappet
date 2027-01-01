@@ -1,46 +1,78 @@
+<div align="center">
+
 <img src="docs/icon.png" width="128" height="128" alt="Lappet app icon">
 
 # Lappet
 
-A small Mac app that puts a panel in the space around the MacBook notch: music controls, today's
-meetings, a file tray, clipboard history, notes, tasks and timers, Pomodoro included. Move the
-pointer to the notch and it opens; move away and it folds back.
+A panel around the MacBook notch for music, meetings, files, clipboard, notes and timers.
 
-![Lappet opening and switching through its five workspaces, with sample data](docs/demo.gif)
+<a href="https://github.com/lazarigic/lappet/releases/latest/download/Lappet.zip"><img src="docs/download.svg" width="240" height="64" alt="Download for macOS"></a>
 
-Lappet is one of a small set of free Mac productivity tools that
-[Lazar Igić](https://lazarigic.com) built for his own use and shares as they are. The other one is
-[Kilter](https://github.com/lazarigic/kilter), a keyboard window arranger.
+<sub>Free and open source. Apple Silicon and Intel. <a href="#install">How to install</a></sub>
 
-It is open source (MIT): run it as it is or change it into your own tool, by hand or with a coding
-agent. [AGENTS.md](AGENTS.md) has the code map and step-by-step recipes for the usual changes.
+[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](#requirements)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-## Try it in two minutes
+![Lappet opening and switching through its workspaces, with sample data](docs/demo.gif)
 
-You need a Mac with macOS 14 or later and Xcode 15.3 or later.
+</div>
+
+Move the pointer to the notch and the panel opens; move away and it folds back. While it is closed,
+the notch shows what is going on: the song that is playing, the time left on a timer, a meeting
+about to start.
+
+## Install
+
+### In one line
+
+Paste this into Terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lazarigic/lappet/main/install.sh | bash
+```
+
+It downloads the latest release, verifies its checksum, puts Lappet in your Applications folder and
+opens it. It needs no Xcode and no administrator password, and macOS shows no warning.
+[Read the script](install.sh) first if you like. Run the same line again to update.
+
+### By hand
+
+1. [Download Lappet.zip](https://github.com/lazarigic/lappet/releases/latest/download/Lappet.zip),
+   unzip it and move Lappet to your Applications folder.
+2. Open Lappet. macOS stops it, because the app is not notarized: that needs a paid Apple Developer
+   account, which this project does not have. Click Done.
+3. Open System Settings, then Privacy & Security, and scroll down to Security. Click Open Anyway
+   and confirm with your login password. The button is there for about an hour after you tried to
+   open the app.
+
+You do this once per download. [Apple's guide](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac)
+describes the same steps. Only do it for apps whose source you trust: the code is here to read, and
+[`SHA256SUMS`](https://github.com/lazarigic/lappet/releases/latest) in the release holds the
+checksum of the file.
+
+macOS may also hold back the part of Lappet that reads what is playing, because it is a separate
+file in the app. If the music card stays empty while music plays, the one-line install avoids that.
+
+### From source
+
+With Xcode 15.3 or later:
 
 ```bash
 git clone https://github.com/lazarigic/lappet.git
 cd lappet
-scripts/build.sh
-open build/Lappet.app --args --demo
-```
-
-`--demo` fills every workspace with made-up sample data, so you can look around before the app
-touches anything of yours. In demo mode Lappet does not read your calendar, Reminders, clipboard,
-music or location, makes no network request, asks for no permission at launch and saves nothing
-you type. The two settings that change the system (the login item and the system overlay) are
-switched off there. Two things are still real: the Mirror tile opens the camera if you click it,
-and clicking a sample clipboard entry copies that sample text. Quit it from the menu bar icon.
-
-When you want to use it for real:
-
-```bash
 scripts/build.sh --install
 ```
 
-That copies the app to `/Applications` (or to `~/Applications` when your account may not write
-there) and starts it.
+To look around with made-up sample data first, run `scripts/build.sh` and then
+`open build/Lappet.app --args --demo`. More in [docs/building.md](docs/building.md).
+
+### After an update
+
+Lappet has no update check; run the one-line install again when you want the newest version. macOS
+ties the permissions you grant to an app's signature. Without a Developer ID that signature changes
+with every version, so after an update macOS may ask for Calendar, Reminders, Location or Camera
+again. If an old entry in Privacy & Security no longer works, remove it there and allow Lappet
+again.
 
 ## What it does
 
@@ -108,37 +140,10 @@ starts in less than ten minutes. Each can be turned off in Settings.
 
 ## Requirements
 
-* macOS 14 (Sonoma) or later. That is the deployment target; the app is developed and used on
-  macOS 27.
-* Xcode 15.3 or later to build (Swift 5.10). It is built and tested here with Xcode 27.
+* macOS 14 (Sonoma) or later. The app is developed and used on macOS 27.
 * A MacBook with a notch is the intended home. On a screen without one, Lappet draws a notch-sized
   tab at the top center of the screen instead.
-* Developed on Apple Silicon. The build script builds for the Mac it runs on; Intel is untested.
-
-There is no downloadable build. You build it yourself, which also means macOS does not show the
-"unidentified developer" warning for it.
-
-## Build and run
-
-| Command | What it does |
-| --- | --- |
-| `swift build` | Compiles the package. |
-| `swift test` | Runs the unit tests. |
-| `scripts/build.sh` | Builds `build/Lappet.app`: the app, the Now Playing helper and the icon. |
-| `scripts/build.sh --install` | Also copies it to `/Applications` and starts it. |
-| `open build/Lappet.app --args --demo` | Runs it with sample data. |
-
-Use the app bundle, not `swift run`: the helper, the icon, the translations and the permission
-texts live in the bundle.
-
-The app is signed ad-hoc, which is all it needs to run on your Mac. macOS ties the permissions you
-grant to the signature, and an ad-hoc signature changes with every build, so after a rebuild macOS
-asks again. To keep your permissions across rebuilds, create a code signing certificate in Keychain
-Access (Certificate Assistant, Create a Certificate, type Code Signing) and pass its name:
-
-```bash
-LAPPET_SIGN_IDENTITY="My Code Signing Cert" scripts/build.sh --install
-```
+* Apple Silicon or Intel. It is developed on Apple Silicon; the Intel half is built but not tested.
 
 ## Permissions
 
@@ -196,60 +201,21 @@ before you leave sensitive text in the clipboard history.
 
 ## Now Playing uses a private Apple framework
 
-macOS has no public way for one app to see what another app is playing. Lappet reads it from
-MediaRemote, a private framework. Recent macOS versions only answer Apple's own programs there, so
-Lappet starts the system's `/usr/bin/perl` with a small library that asks on its behalf (see
-[`Helper/`](Helper)). This is unsupported by Apple and can stop working with any macOS update. If
-it does, the music card says "Now Playing is unavailable" and the rest of the app keeps working.
-
-The brightness indicator reads the display brightness from another private framework,
-DisplayServices, with the same caveat.
-
-For these reasons Lappet could not be distributed through the Mac App Store as it is.
+macOS has no public way for one app to see what another app is playing, so Lappet reads it from a
+private framework, and the display brightness from another. Apple does not support this and any
+macOS update can break it; the music card then says "Now Playing is unavailable" and the rest keeps
+working. It is also why Lappet is not in the Mac App Store.
+[How it works](docs/building.md#now-playing-uses-a-private-apple-framework)
 
 ## Scripting
 
-The running app accepts commands, so a script, a shortcut or another tool can drive it:
+The running app accepts commands, so a script, a Shortcut or another tool can drive it:
 
 ```bash
 /Applications/Lappet.app/Contents/MacOS/Lappet --send open:notes
 ```
 
-| Command | Effect |
-| --- | --- |
-| `open` | Opens the panel on Home. |
-| `open:home`, `open:tray`, `open:clipboard`, `open:notes`, `open:timer` | Opens that workspace. |
-| `close` | Closes the panel. |
-| `toggle` | Opens or closes it. |
-| `timer:10` | Starts a 10 minute timer. |
-| `timer:10:Tea` | The same, named Tea. |
-| `connect:calendar`, `connect:reminders` | Starts the matching permission request. |
-| `preview:headphones`, `preview:charging` | Shows that live indicator for a few seconds, to see how it looks. |
-| `preview:timer` | Starts a real five second timer, so you see the countdown and then the panel that opens with a sound when it ends. |
-| `quit` | Quits Lappet. |
-
-Under the hood `--send` posts a distributed notification named `lappet.command` with the command
-as its object. Any program running as you on this Mac can send one.
-
-## Demo mode and screenshots
-
-`--demo` (or the environment variable `LAPPET_DEMO=1`) swaps every personal data source for the
-sample content in
-[`Sources/LappetCore/Demo/DemoData.swift`](Sources/LappetCore/Demo/DemoData.swift). Settings you
-change in demo mode go to a throwaway store that is wiped at the next demo launch. A few sample
-files for the tray are written to a temporary folder.
-
-`--stage` (or `LAPPET_STAGE=1`) adds a plain backdrop that covers the screen behind the notch, for
-clean screenshots. Click the backdrop to quit. `LAPPET_STAGE_COLOR=1E2A44` changes its color.
-
-The images in this README were captured from the real app with:
-
-```bash
-scripts/capture.sh
-```
-
-That script takes pictures of the screen, so the terminal that runs it needs the Screen Recording
-permission. The app itself never asks for it.
+All commands are in [docs/scripting.md](docs/scripting.md).
 
 ## Languages
 
@@ -293,7 +259,9 @@ collide with Lappet's.
 
 ## License and credits
 
-MIT, see [LICENSE](LICENSE). Made by [Lazar Igić](https://lazarigic.com).
+MIT, see [LICENSE](LICENSE). Made by [Lazar Igić](https://lazarigic.com), who built
+it for his own use and shares it as it is. Its sibling is
+[Kilter](https://github.com/lazarigic/kilter), a keyboard window arranger.
 
 The technique for reading Now Playing through the system perl comes from
 [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) by Jonas van den Berg and

@@ -209,7 +209,7 @@ final class NotchWindowController {
         })
     }
 
-    /// The whole scripting surface. To add a command, add a case here and a line to the README.
+    /// The whole scripting surface. To add a command, add a case here and a row to docs/scripting.md.
     func handle(command: String) {
         let parts = command.split(separator: ":", maxSplits: 1).map(String.init)
         let verb = parts.first ?? ""
