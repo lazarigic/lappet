@@ -176,8 +176,9 @@ Each can be turned off in Settings.
 ### Private on calls, awake when needed
 
 * **Hide from screen sharing.** Turn on "Hide Lappet from screen sharing and recordings" in Settings
-  and the panel stays visible to you but not in video calls, recordings or screenshots. The menu bar
-  icon and the Settings window are not hidden.
+  and the panel stays visible to you, while macOS is asked to leave it out of video calls, recordings
+  and screenshots. Some apps and macOS versions may not respect that, so check before an important
+  call. The menu bar icon and the Settings window are not hidden.
 * **Keep awake.** The cup button in the panel (Awake on Home, also in the menu bar icon's menu) stops the Mac from
   falling asleep on its own while something long is running. The screen may still turn off and lock,
   and closing the lid still puts the Mac to sleep. It ends when you click it again, quit Lappet, or

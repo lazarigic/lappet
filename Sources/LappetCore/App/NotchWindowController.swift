@@ -144,6 +144,15 @@ final class NotchWindowController {
             }
             .store(in: &bag)
 
+        // Going to another workspace means you have seen the list. `vm.tab` is still the old one here.
+        vm.$tab
+            .dropFirst()
+            .sink { [weak self] next in
+                guard let self, self.vm.isExpanded, self.vm.tab == .sessions, next != .sessions else { return }
+                self.services.claude.markSeen()
+            }
+            .store(in: &bag)
+
         let s = services
         Publishers.MergeMany(
             s.media.$now.map { _ in () }.eraseToAnyPublisher(),
@@ -525,7 +534,7 @@ final class NotchWindowController {
     private func mouseDownElsewhere() {
         dragChangeCount = NSPasteboard(name: .drag).changeCount
         // Global monitors only see clicks in other apps, so this click was outside the notch.
-        if vm.isExpanded && !vm.dropMode && !covers(NSEvent.mouseLocation, margin: 0) {
+        if vm.isExpanded && vm.holds.isEmpty && !vm.dropMode && !covers(NSEvent.mouseLocation, margin: 0) {
             vm.collapse()
         }
     }

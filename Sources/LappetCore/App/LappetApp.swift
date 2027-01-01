@@ -117,6 +117,11 @@ enum DiskStore {
         }
     }
 
+    /// Deletes after the writes asked for so far, so an older one cannot bring the file back.
+    static func remove(_ url: URL) {
+        queue.async { try? FileManager.default.removeItem(at: url) }
+    }
+
     /// Blocks until everything asked for so far is on disk. Called when the app quits.
     static func finish() {
         queue.sync {}

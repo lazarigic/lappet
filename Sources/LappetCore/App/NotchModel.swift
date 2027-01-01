@@ -76,7 +76,11 @@ enum LiveActivity: Equatable {
 final class NotchViewModel: ObservableObject {
     @Published var geometry: NotchGeometry
     @Published private(set) var isExpanded = false
+    /// Opened without the pointer (shortcut, script, alert): stays until the pointer has been over it.
     @Published var isPinned = false
+    /// Reasons to stay open when the pointer leaves or another app is clicked.
+    enum Hold { case pin, breathing }
+    @Published var holds: Set<Hold> = []
     @Published var tab: NotchTab = .home
     @Published private(set) var dropMode = false
     @Published var activity: LiveActivity = .none
@@ -167,7 +171,7 @@ final class NotchViewModel: ObservableObject {
         } else {
             expandWork?.cancel()
             expandWork = nil
-            if isExpanded && !isPinned && !dropMode && !isEditing && collapseWork == nil {
+            if isExpanded && !isPinned && holds.isEmpty && !dropMode && !isEditing && collapseWork == nil {
                 let work = DispatchWorkItem { [weak self] in
                     MainActor.assumeIsolated { self?.collapse() }
                 }
@@ -192,6 +196,7 @@ final class NotchViewModel: ObservableObject {
         guard isExpanded else { return }
         isExpanded = false
         isPinned = false
+        holds = []
         mirrorOn = false
         dropMode = false
         isEditing = false

@@ -71,7 +71,7 @@ struct SettingsView: View {
             } header: {
                 Text(L("Screen and sleep"))
             } footer: {
-                Text(L("Hidden, the notch panel stays visible to you but not in video calls, recordings or screenshots. Keep awake stops the Mac from sleeping on its own; it turns itself off at 20% battery."))
+                Text(L("Hidden, the notch panel stays visible to you and asks macOS to leave it out of video calls, recordings and screenshots. Some apps may not respect that, so check before an important call. Keep awake stops the Mac from sleeping on its own; it turns itself off at 20% battery."))
             }
 
             Section {

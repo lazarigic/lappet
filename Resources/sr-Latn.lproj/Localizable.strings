@@ -87,7 +87,7 @@
 "Heavy rain" = "Jaka kiša";
 "Heavy showers" = "Jaki pljuskovi";
 "Heavy snow" = "Jak sneg";
-"Hidden, the notch panel stays visible to you but not in video calls, recordings or screenshots. Keep awake stops the Mac from sleeping on its own; it turns itself off at 20% battery." = "Kad je sakriven, panel i dalje vidiš ti, ali ne i učesnici poziva, snimci i slike ekrana. Budan Mac ne zaspi sam od sebe; opcija se isključuje na 20% baterije.";
+"Hidden, the notch panel stays visible to you and asks macOS to leave it out of video calls, recordings and screenshots. Some apps may not respect that, so check before an important call. Keep awake stops the Mac from sleeping on its own; it turns itself off at 20% battery." = "Kad je sakriven, panel i dalje vidiš ti, a macOS dobija zahtev da ga izostavi iz poziva, snimaka i slika ekrana. Neki programi to možda ne poštuju, pa proveri pre važnog poziva. Budan Mac ne zaspi sam od sebe; opcija se isključuje na 20% baterije.";
 "Hide Lappet from screen sharing and recordings" = "Sakrij Lappet pri deljenju i snimanju ekrana";
 "Hide the system overlay (Lappet handles the keys)" = "Sakrij sistemski prikaz (Lappet preuzima tastere)";
 "Home" = "Početna";

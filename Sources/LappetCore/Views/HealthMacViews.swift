@@ -147,18 +147,24 @@ private struct BreathingCard: View {
                            tint: started == nil ? .purple : Color.white.opacity(0.14), fullWidth: true) {
                     if started == nil {
                         started = Date()
-                        vm.isPinned = true
+                        vm.holds.insert(.breathing)
                     } else {
-                        started = nil
+                        stop()
                     }
                 }
             }
         }
         .onReceive(minute) { now in
             guard let begin = started, now.timeIntervalSince(begin) >= 60 else { return }
-            started = nil
+            stop()
             store.addMindfulMinute()
         }
+        .onDisappear { stop() }
+    }
+
+    private func stop() {
+        started = nil
+        vm.holds.remove(.breathing)
     }
 
     private func circle(_ scale: Double) -> some View {
@@ -191,8 +197,14 @@ struct MacView: View {
             Card { apps }
                 .frame(width: 340)
         }
-        .onAppear { system.start() }
-        .onDisappear { system.stop() }
+        .onAppear {
+            system.start()
+            appTime.isShown = true
+        }
+        .onDisappear {
+            system.stop()
+            appTime.isShown = false
+        }
     }
 
     private func gauge(_ title: String, _ value: Double, _ detail: String?, _ color: Color) -> some View {

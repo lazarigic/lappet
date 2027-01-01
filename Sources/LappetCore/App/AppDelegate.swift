@@ -103,7 +103,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Shows only the workspaces and switches that are turned on in Settings.
     func menuNeedsUpdate(_ menu: NSMenu) {
         for entry in tabItems {
-            entry.isHidden = !settings.tabs.contains(NotchTab.allCases[entry.tag])
+            let place = settings.tabs.firstIndex(of: NotchTab.allCases[entry.tag])
+            entry.isHidden = place == nil
+            entry.keyEquivalent = place.map { "\($0 + 1)" } ?? ""
         }
         awakeItem?.isHidden = !settings.keepAwakeButton
         awakeItem?.state = services.awake.isOn ? .on : .off

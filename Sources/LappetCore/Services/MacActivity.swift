@@ -128,6 +128,8 @@ final class AppUsageStore: ObservableObject {
     private var today = Today(start: Date())
     private var timer: Timer?
     private var ticks = 0
+    /// While the workspace is on screen the list follows the count.
+    var isShown = false { didSet { if isShown { refresh() } } }
 
     private static var fileURL: URL { AppInfo.supportFile("app-time.json") }
 
@@ -146,10 +148,11 @@ final class AppUsageStore: ObservableObject {
         guard enabled else {
             // Turning it off also forgets what was counted.
             today = Today(start: Date())
-            try? FileManager.default.removeItem(at: Self.fileURL)
+            DiskStore.remove(Self.fileURL)
             refresh()
             return
         }
+        DiskStore.finish()
         if let data = try? Data(contentsOf: Self.fileURL), let saved = try? JSONDecoder().decode(Today.self, from: data) {
             today = saved
         }
@@ -167,6 +170,7 @@ final class AppUsageStore: ObservableObject {
         today = Self.adding(Self.interval, to: front, in: today, idle: UserIdle.seconds(), now: Date())
         ticks += 1
         if ticks % 6 == 0 { DiskStore.write(today, to: Self.fileURL) }
+        if isShown { refresh() }
     }
 
     /// Adds time to the app in front, unless nobody is there. A new day starts from zero.

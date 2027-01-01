@@ -75,8 +75,8 @@ struct ExpandedView: View {
                         awake.toggle()
                     }
                 }
-                IconButton(symbol: vm.isPinned ? "pin.fill" : "pin", help: L("Keep open")) {
-                    vm.isPinned.toggle()
+                IconButton(symbol: vm.holds.contains(.pin) ? "pin.fill" : "pin", help: L("Keep open")) {
+                    vm.holds.formSymmetricDifference([.pin])
                 }
                 IconButton(symbol: "gearshape.fill", help: L("Settings"), action: openSettings)
             }

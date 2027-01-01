@@ -36,6 +36,8 @@ final class WellbeingStore: ObservableObject {
     private let settings: AppSettings
     private let demo: Bool
     private var away = false
+    /// When a break was started with the button, until it is matched with time away.
+    private var startedBreak: Date?
     private var lastTick = Date()
     private var remindedFor: Date?
     private var ticker: Timer?
@@ -74,6 +76,12 @@ final class WellbeingStore: ObservableObject {
         idle >= breakLength || sinceLastCheck >= breakLength
     }
 
+    /// Leaving the keyboard soon after pressing the button is the break that was already counted.
+    nonisolated static func isSameBreak(left: Date, started: Date?) -> Bool {
+        guard let started else { return false }
+        return left.timeIntervalSince(started) < breakLength
+    }
+
     private func tick() {
         let now = Date()
         let rolled = Self.current(today, now: now)
@@ -84,9 +92,13 @@ final class WellbeingStore: ObservableObject {
             away = false
             return
         }
-        let gone = Self.isAway(idle: UserIdle.seconds(), sinceLastCheck: now.timeIntervalSince(lastTick))
-        if gone {
-            if !away { change { $0.breaks += 1 } }
+        let idle = UserIdle.seconds()
+        if Self.isAway(idle: idle, sinceLastCheck: now.timeIntervalSince(lastTick)) {
+            if !away {
+                let left = min(now.addingTimeInterval(-idle), lastTick)
+                if !Self.isSameBreak(left: left, started: startedBreak) { change { $0.breaks += 1 } }
+                startedBreak = nil
+            }
             away = true
             lastBreak = now
             reminderUntil = nil
@@ -117,6 +129,7 @@ final class WellbeingStore: ObservableObject {
     func addBreak() {
         change { $0.breaks += 1 }
         lastBreak = Date()
+        startedBreak = lastBreak
         dismissReminder()
     }
 

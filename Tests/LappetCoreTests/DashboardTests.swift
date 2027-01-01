@@ -108,4 +108,39 @@ final class DashboardTests: XCTestCase {
         XCTAssertFalse(inside(550, 660, dock: nil))
         XCTAssertFalse(inside(550, 696, margin: 0))
     }
+
+    func testABreakStartedWithTheButtonCountsOnce() {
+        XCTAssertFalse(WellbeingStore.isSameBreak(left: at(12), started: nil))
+        XCTAssertTrue(WellbeingStore.isSameBreak(left: at(12, 1), started: at(12)))
+        XCTAssertFalse(WellbeingStore.isSameBreak(left: at(13), started: at(12)))
+    }
+
+    func testDeletingWinsOverAnEarlierWrite() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("lappet-\(UUID().uuidString).json")
+        for _ in 0..<50 { DiskStore.write([Int](repeating: 1, count: 2000), to: url) }
+        DiskStore.remove(url)
+        DiskStore.finish()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+
+    /// The pin and a breathing minute survive the pointer coming and going; without them the panel closes.
+    @MainActor
+    func testHoldsKeepThePanelOpen() {
+        let vm = NotchViewModel(settings: .shared)
+        func leave() {
+            vm.pointer(inside: true)
+            vm.pointer(inside: false)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        }
+        vm.expand()
+        vm.holds = [.pin, .breathing]
+        leave()
+        XCTAssertTrue(vm.isExpanded)
+        vm.holds.remove(.breathing)
+        leave()
+        XCTAssertTrue(vm.isExpanded)
+        vm.holds.remove(.pin)
+        leave()
+        XCTAssertFalse(vm.isExpanded)
+    }
 }
