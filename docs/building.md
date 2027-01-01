@@ -33,9 +33,9 @@ LAPPET_SIGN_IDENTITY="My Code Signing Cert" scripts/build.sh --install
 
 `--demo` fills every workspace with made-up sample data, so you can look around before the app
 touches anything of yours. In demo mode Lappet does not read your calendar, Reminders, clipboard,
-music or location, makes no network request, asks for no permission at launch and saves nothing
+music, location or Claude Code sessions, makes no network request, asks for no permission at launch and saves nothing
 you type. The two settings that change the system (the login item and the system overlay) are
-switched off there. Two things are still real: the Mirror tile opens the camera if you click it,
+switched off there, and the keep-awake button only changes its look. Two things are still real: the Mirror tile opens the camera if you click it,
 and clicking a sample clipboard entry copies that sample text. Quit it from the menu bar icon.
 
 The environment variable `LAPPET_DEMO=1` does the same. The sample content is in

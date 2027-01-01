@@ -127,6 +127,24 @@ enum DemoData {
     /// Seconds left in the running Pomodoro focus phase.
     static let pomodoroRemaining: TimeInterval = 17 * 60 + 24
 
+    // MARK: Claude Code sessions
+
+    static func claudeSessions(now: Date = Date()) -> [ClaudeSessions.Session] {
+        func session(_ name: String, _ folder: String, _ status: ClaudeSessions.Status, minutes: Double,
+                     waitingFor: String? = nil) -> ClaudeSessions.Session {
+            ClaudeSessions.Session(id: "demo-\(name)", name: name, folder: folder, status: status,
+                                   waitingFor: waitingFor, since: now.addingTimeInterval(-minutes * 60))
+        }
+        return [
+            session("Sample shop", "sample-shop", .waiting, minutes: 2, waitingFor: "permission prompt"),
+            session("Fix the example API", "example-api", .waiting, minutes: 6, waitingFor: "input needed"),
+            session("Demo landing page", "demo-site", .finished, minutes: 1),
+            session("Imaginary dashboard", "dashboard", .working, minutes: 14),
+            session("Write placeholder tests", "example-api", .working, minutes: 3),
+            session("Lorem ipsum docs", "docs", .idle, minutes: 95),
+        ]
+    }
+
     // MARK: Battery
 
     static let batteryPercent = 82

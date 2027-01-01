@@ -100,10 +100,9 @@ final class NotchWindowController {
         bind()
         installMonitors()
         hotKeys.onPress = { [weak self] index in
-            guard let self, NotchTab.allCases.indices.contains(index) else { return }
-            self.vm.show(tab: NotchTab.allCases[index], toggle: true)
+            guard let self, self.settings.tabs.indices.contains(index) else { return }
+            self.vm.show(tab: self.settings.tabs[index], toggle: true)
         }
-        hotKeys.register(count: NotchTab.allCases.count)
     }
 
     func toggle(pinned: Bool) {
@@ -134,7 +133,9 @@ final class NotchWindowController {
                     self.services.tray.prune()
                     self.services.notes.refreshReminders()
                     self.services.weather.refreshIfStale()
+                    self.services.claude.refresh()
                 } else {
+                    if self.vm.tab == .sessions { self.services.claude.markSeen() }
                     self.giveBackKeyboard()
                 }
                 self.recomputeActivity()
@@ -149,7 +150,8 @@ final class NotchWindowController {
             s.timers.$pomodoro.map { _ in () }.eraseToAnyPublisher(),
             s.hud.$event.map { _ in () }.eraseToAnyPublisher(),
             s.headphones.$connected.map { _ in () }.eraseToAnyPublisher(),
-            s.calendar.$entries.map { _ in () }.eraseToAnyPublisher()
+            s.calendar.$entries.map { _ in () }.eraseToAnyPublisher(),
+            s.claude.$unseen.map { _ in () }.eraseToAnyPublisher()
         )
         .receive(on: RunLoop.main)
         .sink { [weak self] in self?.recomputeActivity() }
@@ -159,6 +161,38 @@ final class NotchWindowController {
             .dropFirst()
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.showCharging() }
+            .store(in: &bag)
+
+        settings.$claudeSessions
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] enabled in
+                guard let self else { return }
+                self.services.claude.update(enabled: enabled)
+                if !enabled && self.vm.tab == .sessions { self.vm.tab = .home }
+                // The sixth shortcut belongs to Lappet only while there is a sixth workspace.
+                self.hotKeys.register(count: self.settings.tabs.count)
+            }
+            .store(in: &bag)
+
+        settings.$hideFromCapture
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] hidden in self?.panel.sharingType = hidden ? .none : .readOnly }
+            .store(in: &bag)
+
+        // Turning the button off, or running low on battery, lets the Mac sleep again.
+        settings.$keepAwakeButton
+            .receive(on: RunLoop.main)
+            .sink { [weak self] shown in if !shown { self?.services.awake.set(false) } }
+            .store(in: &bag)
+        Publishers.CombineLatest3(s.battery.$hasBattery, s.battery.$onAC, s.battery.$percent)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] hasBattery, onAC, percent in
+                if KeepAwake.shouldLetGo(hasBattery: hasBattery, onAC: onAC, percent: percent) {
+                    self?.services.awake.set(false)
+                }
+            }
             .store(in: &bag)
 
         // A finished timer opens the Timer workspace with Stop / Repeat.
@@ -216,8 +250,9 @@ final class NotchWindowController {
         let argument = parts.count > 1 ? parts[1] : ""
         switch verb {
         case "open":
-            // "open" or "open:<home|tray|clipboard|notes|timer>"
-            guard let tab = argument.isEmpty ? NotchTab.home : NotchTab(rawValue: argument) else { break }
+            // "open" or "open:<home|tray|clipboard|notes|timer|sessions>"
+            guard let tab = argument.isEmpty ? NotchTab.home : NotchTab(rawValue: argument),
+                  settings.tabs.contains(tab) else { break }
             vm.show(tab: tab, toggle: false)
         case "close":
             vm.collapse()
@@ -229,6 +264,10 @@ final class NotchWindowController {
             guard let minutes = fields.first.flatMap(Double.init), minutes > 0, minutes <= 24 * 60 else { break }
             let name = fields.count > 1 ? fields[1] : L("%lld min timer", Int(minutes.rounded()))
             services.timers.start(name: name, duration: minutes * 60)
+        case "awake":
+            // "awake" switches, "awake:on" and "awake:off" set it
+            guard settings.keepAwakeButton else { break }
+            services.awake.set(argument.isEmpty ? !services.awake.isOn : argument == "on")
         case "connect":
             if argument == "calendar" { services.calendar.requestAccess() }
             if argument == "reminders" { services.notes.connectReminders(prompt: true) }
@@ -247,6 +286,7 @@ final class NotchWindowController {
         case "headphones": services.headphones.announce(name: "AirPods Pro", battery: 90)
         case "charging": showCharging()
         case "timer": services.timers.start(name: L("Preview"), duration: 5)
+        case "session": services.claude.preview()
         default: break
         }
     }
@@ -303,6 +343,14 @@ final class NotchWindowController {
             next = .headphones
         } else if let until = chargingUntil, until > now, settings.chargingActivity {
             next = .charging
+        } else if settings.claudeSessions && settings.sessionActivity, let news = s.claude.announcement(at: now) {
+            next = .session
+            // A finished turn leaves again after a moment; a waiting session stays until you look.
+            if news.session.status == .finished {
+                DispatchQueue.main.asyncAfter(deadline: .now() + ClaudeSessions.finishedDisplay) { [weak self] in
+                    MainActor.assumeIsolated { self?.recomputeActivity() }
+                }
+            }
         } else if settings.timerActivity && s.timers.hasRunning {
             next = .timer
         } else if settings.mediaActivity && info.hasContent && (playing || recentlyPlaying) {
@@ -471,6 +519,8 @@ struct Services {
     let headphones: HeadphonesMonitor
     let converter: FileConverter
     let weather: WeatherService
+    let claude: ClaudeSessions
+    let awake: KeepAwake
 
     /// The one place that decides where the data comes from. Swap a source or a provider here.
     /// With `demo` every service that would read personal data gets sample content instead.
@@ -486,6 +536,8 @@ struct Services {
             hud: SystemHUD(settings: settings),
             headphones: HeadphonesMonitor(),
             converter: FileConverter(),
-            weather: WeatherService(provider: OpenMeteoProvider(), demo: demo))
+            weather: WeatherService(provider: OpenMeteoProvider(), demo: demo),
+            claude: ClaudeSessions(settings: settings, demo: demo),
+            awake: KeepAwake(demo: demo))
     }
 }

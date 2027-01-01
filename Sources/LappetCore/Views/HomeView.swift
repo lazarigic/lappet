@@ -532,6 +532,7 @@ struct WeatherChip: View {
     var body: some View {
         if let snap = weather.snapshot {
             WeatherNow(snap: snap, size: 11)
+                .fixedSize()
                 .foregroundStyle(.white.opacity(0.85))
         }
     }

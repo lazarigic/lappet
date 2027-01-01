@@ -17,6 +17,10 @@ final class AppSettings: ObservableObject {
         static let timerActivity = "timerActivity"
         static let swipeGestures = "swipeGestures"
         static let replaceSystemHUD = "replaceSystemHUD"
+        static let claudeSessions = "claudeSessions"
+        static let sessionActivity = "sessionActivity"
+        static let hideFromCapture = "hideFromCapture"
+        static let keepAwakeButton = "keepAwakeButton"
     }
 
     private let defaults = AppDefaults.store
@@ -32,6 +36,11 @@ final class AppSettings: ObservableObject {
     @Published var timerActivity: Bool { didSet { defaults.set(timerActivity, forKey: Key.timerActivity) } }
     @Published var swipeGestures: Bool { didSet { defaults.set(swipeGestures, forKey: Key.swipeGestures) } }
     @Published var replaceSystemHUD: Bool { didSet { defaults.set(replaceSystemHUD, forKey: Key.replaceSystemHUD) } }
+    /// The Sessions workspace. Off until you turn it on, because it runs the `claude` command.
+    @Published var claudeSessions: Bool { didSet { defaults.set(claudeSessions, forKey: Key.claudeSessions) } }
+    @Published var sessionActivity: Bool { didSet { defaults.set(sessionActivity, forKey: Key.sessionActivity) } }
+    @Published var hideFromCapture: Bool { didSet { defaults.set(hideFromCapture, forKey: Key.hideFromCapture) } }
+    @Published var keepAwakeButton: Bool { didSet { defaults.set(keepAwakeButton, forKey: Key.keepAwakeButton) } }
     @Published private(set) var launchAtLogin: Bool
 
     private init() {
@@ -47,6 +56,10 @@ final class AppSettings: ObservableObject {
             Key.timerActivity: true,
             Key.swipeGestures: true,
             Key.replaceSystemHUD: false,
+            Key.claudeSessions: RunMode.isDemo,
+            Key.sessionActivity: true,
+            Key.hideFromCapture: false,
+            Key.keepAwakeButton: true,
         ])
         openOnHover = defaults.bool(forKey: Key.openOnHover)
         haptics = defaults.bool(forKey: Key.haptics)
@@ -59,7 +72,16 @@ final class AppSettings: ObservableObject {
         timerActivity = defaults.bool(forKey: Key.timerActivity)
         swipeGestures = defaults.bool(forKey: Key.swipeGestures)
         replaceSystemHUD = defaults.bool(forKey: Key.replaceSystemHUD)
+        claudeSessions = defaults.bool(forKey: Key.claudeSessions)
+        sessionActivity = defaults.bool(forKey: Key.sessionActivity)
+        hideFromCapture = defaults.bool(forKey: Key.hideFromCapture)
+        keepAwakeButton = defaults.bool(forKey: Key.keepAwakeButton)
         launchAtLogin = SMAppService.mainApp.status == .enabled
+    }
+
+    /// The workspaces that are turned on, in tab order.
+    var tabs: [NotchTab] {
+        NotchTab.allCases.filter { $0 != .sessions || claudeSessions }
     }
 
     /// Turned on from Settings; Lappet never adds itself to the login items on its own.

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Regenerates the README media from the real app running in demo mode, so only sample data
-# is ever on screen: docs/home.png, tray.png, clipboard.png, notes.png, timer.png
-# and docs/demo.gif.
+# is ever on screen: docs/home.png, tray.png, clipboard.png, notes.png, timer.png,
+# sessions.png and docs/demo.gif.
 #
 #   scripts/capture.sh
 #
@@ -35,7 +35,7 @@ sleep 5
 sleep 1
 
 echo "▸ Screenshots"
-for tab in home tray clipboard notes timer; do
+for tab in home tray clipboard notes timer sessions; do
     "$BIN" --send "open:$tab"
     sleep 1.6
     screencapture -x -R"$REGION" "docs/$tab.png"
@@ -44,10 +44,10 @@ done
 sleep 1.2
 
 echo "▸ Recording"
-build/record video "$REGION" 11.5 docs/demo.gif &
+build/record video "$REGION" 13 docs/demo.gif &
 RECORDER=$!
 sleep 1.4
-for tab in home tray clipboard notes timer; do
+for tab in home tray clipboard notes timer sessions; do
     "$BIN" --send "open:$tab"
     sleep 1.6
 done

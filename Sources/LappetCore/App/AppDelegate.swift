@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settings = AppSettings.shared
     private lazy var services = Services.make(settings: settings, demo: RunMode.isDemo)
 
@@ -10,6 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var stage: StageBackdrop?
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
+    private var tabItems: [NSMenuItem] = []
+    private var awakeItem: NSMenuItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let controller = NotchWindowController(settings: settings, services: services)
@@ -65,7 +67,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             entry.target = self
             entry.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: nil)
             menu.addItem(entry)
+            tabItems.append(entry)
         }
+        menu.addItem(.separator())
+        let awake = NSMenuItem(title: L("Keep this Mac awake"), action: #selector(toggleAwake), keyEquivalent: "")
+        awake.target = self
+        awake.image = NSImage(systemSymbolName: "cup.and.saucer", accessibilityDescription: nil)
+        menu.addItem(awake)
+        awakeItem = awake
         if RunMode.isDemo {
             menu.addItem(.separator())
             let note = NSMenuItem(title: L("Demo mode: sample data"), action: nil, keyEquivalent: "")
@@ -80,6 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let quit = NSMenuItem(title: L("Quit Lappet"), action: #selector(quit), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
+        menu.delegate = self
         item.menu = menu
         statusItem = item
     }
@@ -87,6 +97,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func openTab(_ sender: NSMenuItem) {
         guard NotchTab.allCases.indices.contains(sender.tag) else { return }
         notch?.vm.show(tab: NotchTab.allCases[sender.tag], toggle: false)
+    }
+
+    /// Shows only the workspaces and switches that are turned on in Settings.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        for entry in tabItems {
+            entry.isHidden = !settings.tabs.contains(NotchTab.allCases[entry.tag])
+        }
+        awakeItem?.isHidden = !settings.keepAwakeButton
+        awakeItem?.state = services.awake.isOn ? .on : .off
+    }
+
+    @objc private func toggleAwake() {
+        services.awake.toggle()
     }
 
     @objc private func openSettingsAction() {
@@ -101,7 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsWindow == nil {
             let view = SettingsView(settings: settings, calendar: services.calendar,
                                     clipboard: services.clipboard, hud: services.hud, notes: services.notes,
-                                    weather: services.weather)
+                                    weather: services.weather, claude: services.claude)
             let host = NSHostingController(rootView: view)
             let window = NSWindow(contentViewController: host)
             window.title = L("Lappet Settings")

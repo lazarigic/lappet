@@ -19,6 +19,7 @@ struct NotchRootView: View {
                 ZStack(alignment: .top) {
                     if vm.isExpanded {
                         ExpandedView(vm: vm, services: services, battery: services.battery,
+                                     awake: services.awake,
                                      openSettings: openSettings)
                             .transition(.asymmetric(
                                 insertion: .opacity.combined(with: .scale(scale: 0.9, anchor: .top))
@@ -117,6 +118,8 @@ struct CollapsedActivityView: View {
             Image(systemName: "video.fill")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.green)
+        case .session:
+            SessionLeading(claude: services.claude)
         case .none:
             EmptyView()
         }
@@ -136,6 +139,8 @@ struct CollapsedActivityView: View {
             HeadphonesTrailing(monitor: services.headphones)
         case .meeting:
             MeetingTrailing(calendar: services.calendar)
+        case .session:
+            SessionTrailing(claude: services.claude)
         case .none:
             EmptyView()
         }

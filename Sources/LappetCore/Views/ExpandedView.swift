@@ -4,6 +4,8 @@ struct ExpandedView: View {
     @ObservedObject var vm: NotchViewModel
     let services: Services
     @ObservedObject var battery: BatteryMonitor
+    @ObservedObject var awake: KeepAwake
+    @ObservedObject var settings = AppSettings.shared
     let openSettings: () -> Void
 
     var body: some View {
@@ -25,6 +27,8 @@ struct ExpandedView: View {
                         NotesView(notes: services.notes)
                     case .timer:
                         TimerView(timers: services.timers)
+                    case .sessions:
+                        SessionsView(claude: services.claude)
                     }
                 }
             }
@@ -38,7 +42,7 @@ struct ExpandedView: View {
     private var header: some View {
         HStack(spacing: 0) {
             HStack(spacing: 2) {
-                ForEach(Array(NotchTab.allCases.enumerated()), id: \.element) { index, tab in
+                ForEach(Array(settings.tabs.enumerated()), id: \.element) { index, tab in
                     TabButton(tab: tab, index: index, selected: vm.tab == tab && !vm.dropMode) {
                         withAnimation(.easeInOut(duration: 0.18)) { vm.tab = tab }
                     }
@@ -47,7 +51,7 @@ struct ExpandedView: View {
             .padding(2)
             .background(Capsule().fill(Color.white.opacity(0.06)))
             Spacer(minLength: vm.geometry.notchSize.width + 24)
-            HStack(spacing: 10) {
+            HStack(spacing: 6) {
                 // The tab icons show where you are; text only while a file is dragged over.
                 if vm.dropMode {
                     Text(L("Drop here"))
@@ -65,9 +69,18 @@ struct ExpandedView: View {
                             .font(.system(size: 11, weight: .medium, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(.white.opacity(0.75))
+                            .fixedSize()
                         Image(systemName: battery.onAC ? "battery.100percent.bolt" : batterySymbol)
                             .font(.system(size: 13))
                             .foregroundStyle(battery.percent <= 20 && !battery.onAC ? .red : .white.opacity(0.85))
+                    }
+                }
+                if settings.keepAwakeButton {
+                    IconButton(symbol: awake.isOn ? "cup.and.saucer.fill" : "cup.and.saucer",
+                               help: awake.isOn ? L("Let this Mac sleep again")
+                                   : L("Keep this Mac awake (the screen may still turn off)"),
+                               tint: awake.isOn ? .orange : .white.opacity(0.85)) {
+                        awake.toggle()
                     }
                 }
                 IconButton(symbol: vm.isPinned ? "pin.fill" : "pin", help: L("Keep open")) {
@@ -117,6 +130,7 @@ struct IconButton: View {
     let symbol: String
     var help: String = ""
     var size: CGFloat = 13
+    var tint: Color = .white.opacity(0.85)
     let action: () -> Void
     @State private var hovering = false
 
@@ -126,7 +140,7 @@ struct IconButton: View {
                 .font(.system(size: size, weight: .semibold))
                 .frame(width: 24, height: 24)
                 .background(Circle().fill(Color.white.opacity(hovering ? 0.12 : 0)))
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(tint)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

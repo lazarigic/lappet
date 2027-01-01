@@ -37,7 +37,7 @@ struct NotchGeometry: Equatable {
 }
 
 enum NotchTab: String, CaseIterable, Identifiable {
-    case home, tray, clipboard, notes, timer
+    case home, tray, clipboard, notes, timer, sessions
     var id: String { rawValue }
 
     var title: String {
@@ -47,6 +47,7 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .clipboard: return L("Clipboard")
         case .notes: return L("Notes")
         case .timer: return L("Timer")
+        case .sessions: return L("Sessions")
         }
     }
 
@@ -57,13 +58,14 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .clipboard: return "doc.on.clipboard.fill"
         case .notes: return "note.text"
         case .timer: return "timer"
+        case .sessions: return "terminal.fill"
         }
     }
 }
 
 /// What is shown on both sides of the closed notch.
 enum LiveActivity: Equatable {
-    case none, media, charging, timer, hud, headphones, meeting
+    case none, media, charging, timer, hud, headphones, meeting, session
 }
 
 @MainActor
@@ -101,6 +103,7 @@ final class NotchViewModel: ObservableObject {
         case .media, .charging: return sideWidth
         case .timer, .meeting: return max(sideWidth, 66)
         case .hud: return 100
+        case .session: return 104
         case .headphones: return 118
         }
     }

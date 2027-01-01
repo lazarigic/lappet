@@ -124,18 +124,43 @@ A few quick notes and a task list. Tasks stay on the Mac until you connect Remin
 they live in a Reminders list named Lappet, so they also show up on your other devices when your
 Reminders sync through iCloud. If you already have a list with that name, Lappet uses it.
 
+### Claude Code sessions
+
+![Sessions workspace with sample sessions](docs/sessions.png)
+
+If you run several [Claude Code](https://code.claude.com/docs) sessions at once, this shows which
+one needs you: waiting for a permission or an answer, finished, working or idle. When a session
+starts to wait, or finishes after working for a while, its name appears beside the closed notch.
+Click a session to bring forward the app it runs in.
+
+It is off until you turn on "Show Claude Code sessions" in Settings. Lappet then runs the documented
+command `claude agents --json` and reads the result. It installs no hook and changes no Claude Code
+setting.
+
 ### Beside the closed notch
 
 While the panel is closed, small live indicators appear on both sides of the notch: the artwork and
 level bars of what is playing, the time left on a timer, volume and brightness when you change
 them, headphones when they connect, the charger when you plug it in, and a countdown when a meeting
-starts in less than ten minutes. Each can be turned off in Settings.
+starts in less than ten minutes. With Claude Code sessions on, the one that needs you shows here too.
+Each can be turned off in Settings.
+
+### Private on calls, awake when needed
+
+* **Hide from screen sharing.** Turn on "Hide Lappet from screen sharing and recordings" in Settings
+  and the panel stays visible to you but not in video calls, recordings or screenshots. The menu bar
+  icon and the Settings window are not hidden.
+* **Keep awake.** The cup button in the panel (also in the menu bar icon's menu) stops the Mac from
+  falling asleep on its own while something long is running. The screen may still turn off and lock,
+  and closing the lid still puts the Mac to sleep. It ends when you click it again, quit Lappet, or
+  get down to 20% on battery.
 
 ### Controls
 
 * Hover over the notch to open it, or click it if you choose "On click" in Settings.
 * Two-finger swipe on the closed notch: left or right changes the track, down opens the panel.
-* ⌃⌘1 to ⌃⌘5 open Home, Tray, Clipboard, Notes and Timer from anywhere.
+* ⌃⌘1 to ⌃⌘5 open Home, Tray, Clipboard, Notes and Timer from anywhere, and ⌃⌘6 opens Sessions when
+  it is on.
 * The menu bar icon has the same shortcuts, Settings and Quit.
 
 ## Requirements
@@ -164,6 +189,10 @@ A few things need no permission but are worth knowing:
 
 * **Clipboard.** While the history is on, Lappet looks at the clipboard about twice a second and
   keeps copied text.
+* **Claude Code sessions.** Only while you have them turned on. Lappet checks every two seconds
+  whether files in `~/.claude/sessions` have changed (the dates, not the contents) and then asks
+  `claude agents --json` for the list: session names, folders and status. It keeps the list in
+  memory only, and it does not read your conversations.
 * **Login item.** "Open Lappet at login" in Settings adds it to your login items. It is off until
   you turn it on.
 * **Headphone battery.** Read by running the system's own `system_profiler` tool.
@@ -183,6 +212,10 @@ requests for one feature only, the weather:
   into a place name, or the city you typed into a position. Those lookups go to Apple.
 
 Turn weather off in Settings and Lappet makes no network requests at all.
+
+If you turn on Claude Code sessions, Lappet starts your own `claude` program to read the local list
+of sessions, with its telemetry and update check switched off for that call. Lappet sends the list
+nowhere.
 
 If you connect Reminders, your tasks are stored by the Reminders app, and macOS syncs them like
 any other reminder, through whichever account your Reminders use (iCloud for most people).

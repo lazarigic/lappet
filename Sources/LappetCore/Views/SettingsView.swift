@@ -9,6 +9,7 @@ struct SettingsView: View {
     @ObservedObject var hud: SystemHUD
     @ObservedObject var notes: NotesStore
     @ObservedObject var weather: WeatherService
+    @ObservedObject var claude: ClaudeSessions
     @State private var cityDraft = ""
     @State private var trusted = AXIsProcessTrusted()
     private let recheck = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
@@ -59,9 +60,30 @@ struct SettingsView: View {
                 Toggle(L("Haptic feedback on the trackpad"), isOn: $settings.haptics)
                 Toggle(L("Gestures: swipe left or right to change track, down to open"), isOn: $settings.swipeGestures)
                 LabeledContent(L("Keyboard shortcuts")) {
-                    Text(verbatim: "⌃⌘1 … ⌃⌘5")
+                    Text(verbatim: "⌃⌘1 … ⌃⌘\(settings.tabs.count)")
                         .foregroundStyle(.secondary)
                 }
+            }
+
+            Section {
+                Toggle(L("Hide Lappet from screen sharing and recordings"), isOn: $settings.hideFromCapture)
+                Toggle(L("Show the keep-awake button"), isOn: $settings.keepAwakeButton)
+            } header: {
+                Text(L("Screen and sleep"))
+            } footer: {
+                Text(L("Hidden, the notch panel stays visible to you but not in video calls, recordings or screenshots. Keep awake stops the Mac from sleeping on its own; it turns itself off at 20% battery."))
+            }
+
+            Section {
+                Toggle(L("Show Claude Code sessions"), isOn: $settings.claudeSessions)
+                if settings.claudeSessions, claude.problem == .notInstalled {
+                    Text(L("Claude Code was not found on this Mac"))
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text(verbatim: "Claude Code")
+            } footer: {
+                Text(L("Adds a Sessions workspace that shows which session waits for you. Lappet runs the command claude agents --json on this Mac and reads only names, folders and status. It does not change your Claude Code settings."))
             }
 
             Section {
@@ -94,6 +116,9 @@ struct SettingsView: View {
                 Toggle(L("AirPods and headphones (connection and battery)"), isOn: $settings.bluetoothActivity)
                 Toggle(L("Charging"), isOn: $settings.chargingActivity)
                 Toggle(L("Meeting starts in less than 10 min"), isOn: $settings.meetingActivity)
+                if settings.claudeSessions {
+                    Toggle(L("Claude Code session waits for you or finishes"), isOn: $settings.sessionActivity)
+                }
             }
 
             Section {

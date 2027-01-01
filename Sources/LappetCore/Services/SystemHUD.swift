@@ -453,10 +453,15 @@ final class HotKeys {
     private var handler: EventHandlerRef?
     var onPress: (Int) -> Void = { _ in }
 
+    /// Takes ⌃⌘1 and up for `count` workspaces. Call it again when the number changes.
     func register(count: Int) {
-        var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        let info = Unmanaged.passUnretained(self).toOpaque()
-        InstallEventHandler(GetApplicationEventTarget(), hotKeyCallback, 1, &spec, info, &handler)
+        if handler == nil {
+            var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+            let info = Unmanaged.passUnretained(self).toOpaque()
+            InstallEventHandler(GetApplicationEventTarget(), hotKeyCallback, 1, &spec, info, &handler)
+        }
+        refs.compactMap { $0 }.forEach { UnregisterEventHotKey($0) }
+        refs = []
         let keyCodes = [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6]
         for index in 0..<min(count, keyCodes.count) {
             var ref: EventHotKeyRef?

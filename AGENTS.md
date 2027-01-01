@@ -3,7 +3,7 @@
 Guidance for coding agents (and people) changing Lappet. Read this before you edit.
 
 Lappet is a macOS menu bar app: a borderless panel that sits over the MacBook notch and grows into
-a panel with five workspaces. Swift 5.10, SwiftUI inside AppKit, macOS 14 or later, no package
+a panel with five workspaces, plus an optional sixth (Claude Code sessions). Swift 5.10, SwiftUI inside AppKit, macOS 14 or later, no package
 dependencies.
 
 ## Commands
@@ -66,12 +66,15 @@ Sources/LappetCore/
     Stores.swift              TrayStore, ClipboardStore, BatteryMonitor
     SystemHUD.swift           volume/brightness indicator, media key tap, HeadphonesMonitor, HotKeys
     FileConverter.swift       image/video/audio conversion
+    ClaudeSessions.swift      the list from `claude agents --json`, what is news, going to a session
+    KeepAwake.swift           the keep-awake power assertion
   Views/
     NotchRootView.swift       root view, closed-notch live activities, small shared views
     ExpandedView.swift        header (tabs, weather, battery, pin, settings) and the workspace switch
     HomeView.swift            music card, calendar card, mirror, weather views
     TrayViews.swift           tray, drop targets, clipboard
     NotesTimerViews.swift     notes, tasks, timers, Pomodoro
+    SessionsView.swift        Claude Code sessions, in the panel and beside the closed notch
     SettingsView.swift        the Settings window
   Demo/
     DemoData.swift            all sample content, DemoCalendarSource
@@ -134,7 +137,8 @@ A workspace is a tab in the open panel. Example: a "Links" workspace.
 
 1. `App/NotchModel.swift`: add a case to `NotchTab` and give it a `title` (through `L`) and an SF
    Symbol in `symbol`. The tab bar, the status bar menu, the `open:<name>` command and the
-   ⌃⌘number shortcut all come from `NotchTab.allCases`. (`HotKeys` in `SystemHUD.swift` has key
+   ⌃⌘number shortcut all come from `NotchTab.allCases`, filtered by `AppSettings.tabs`, which is
+   where a workspace that can be turned off is left out. (`HotKeys` in `SystemHUD.swift` has key
    codes for six tabs; add more there if you pass six.)
 2. If it has state, write a service: an `@MainActor final class LinksStore: ObservableObject` in
    `Services/`, with `init(demo: Bool)`. Add it to the `Services` struct and to `Services.make` in
@@ -226,7 +230,7 @@ some condition is true.
    `NotchViewModel.activitySide` (points on each side of the notch; existing ones use about 48 to 118).
 2. `App/NotchWindowController.swift`, `recomputeActivity()`: add a branch that sets
    `next = .yourCase` when it should show. The `if`/`else if` order is the priority: volume and
-   brightness first, then headphones, charging, timers, music, meeting.
+   brightness first, then headphones, charging, Claude Code sessions, timers, music, meeting.
 3. In `bind()`, add the publisher that changes your condition to the `Publishers.MergeMany` list,
    so `recomputeActivity()` runs when it changes. For something short-lived, copy `showCharging()`:
    set an end date, recompute, and recompute again when it has passed.
@@ -324,6 +328,8 @@ fallback.
   The same goes for brightness (`DisplayServices` in `SystemHUD.swift`).
 * **The window is bigger than the shape.** The panel window grows at once and shrinks after the
   closing animation (`syncWindow`). Pointer tracking uses `shapeRect()`, not the window frame.
+* **Claude Code sessions.** Status comes only from `claude agents --json`, which is documented.
+  The files in `~/.claude` are not a stable format: do not parse them, and do not write there.
 * **Keyboard focus.** The panel is non-activating and only becomes key when a text field inside is
   clicked (`prepareKeyFocus`), so typing in Notes does not steal focus from the app below until
   then.
