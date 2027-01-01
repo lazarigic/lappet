@@ -18,7 +18,7 @@ struct ExpandedView: View {
                 } else {
                     switch vm.tab {
                     case .home:
-                        HomeView(vm: vm, media: services.media, calendar: services.calendar, weather: services.weather)
+                        HomeView(vm: vm, services: services)
                     case .tray:
                         TrayView(tray: services.tray, converter: services.converter)
                     case .clipboard:
@@ -29,37 +29,28 @@ struct ExpandedView: View {
                         TimerView(timers: services.timers)
                     case .sessions:
                         SessionsView(claude: services.claude)
+                    case .health:
+                        HealthView(vm: vm, store: services.wellbeing, timers: services.timers)
+                    case .mac:
+                        MacView(system: services.system, appTime: services.appTime)
                     }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(.horizontal, 18)
-        .padding(.bottom, 14)
+        .padding(.horizontal, 22)
+        .padding(.bottom, 16)
         .foregroundStyle(.white)
     }
 
     private var header: some View {
         HStack(spacing: 0) {
-            HStack(spacing: 2) {
-                ForEach(Array(settings.tabs.enumerated()), id: \.element) { index, tab in
-                    TabButton(tab: tab, index: index, selected: vm.tab == tab && !vm.dropMode) {
-                        withAnimation(.easeInOut(duration: 0.18)) { vm.tab = tab }
-                    }
-                }
-            }
-            .padding(2)
-            .background(Capsule().fill(Color.white.opacity(0.06)))
+            Text(vm.dropMode ? L("Drop here") : vm.tab.title)
+                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .lineLimit(1)
+                .contentTransition(.opacity)
             Spacer(minLength: vm.geometry.notchSize.width + 24)
             HStack(spacing: 6) {
-                // The tab icons show where you are; text only while a file is dragged over.
-                if vm.dropMode {
-                    Text(L("Drop here"))
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.85))
-                        .lineLimit(1)
-                        .fixedSize()
-                }
                 if vm.tab != .home || vm.dropMode {
                     WeatherChip(weather: services.weather)
                 }
@@ -75,7 +66,8 @@ struct ExpandedView: View {
                             .foregroundStyle(battery.percent <= 20 && !battery.onAC ? .red : .white.opacity(0.85))
                     }
                 }
-                if settings.keepAwakeButton {
+                // Home has its own switch for this.
+                if settings.keepAwakeButton && vm.tab != .home {
                     IconButton(symbol: awake.isOn ? "cup.and.saucer.fill" : "cup.and.saucer",
                                help: awake.isOn ? L("Let this Mac sleep again")
                                    : L("Keep this Mac awake (the screen may still turn off)"),
@@ -99,30 +91,6 @@ struct ExpandedView: View {
         case 13..<38: return "battery.25percent"
         default: return "battery.0percent"
         }
-    }
-}
-
-struct TabButton: View {
-    let tab: NotchTab
-    let index: Int
-    let selected: Bool
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: tab.symbol)
-                .font(.system(size: 11, weight: .semibold))
-                .frame(width: 30, height: 24)
-            .background(
-                Capsule().fill(Color.white.opacity(selected ? 0.16 : (hovering ? 0.08 : 0)))
-            )
-            .foregroundStyle(.white.opacity(selected ? 1 : 0.6))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .help("\(tab.title)  ⌃⌘\(index + 1)")
     }
 }
 

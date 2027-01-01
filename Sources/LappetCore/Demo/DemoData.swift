@@ -116,7 +116,17 @@ enum DemoData {
         ]
     }
 
+    // MARK: The day
+
+    /// Half past one, so the day on Home is under way whenever the demo runs.
+    static func dayTime(_ now: Date) -> Date {
+        Calendar.current.date(bySettingHour: 13, minute: 30, second: 0, of: now) ?? now
+    }
+
     // MARK: Timers
+
+    /// What the minute dial shows at first.
+    static let draftMinutes = 25
 
     /// (name, total seconds, seconds left)
     static let timers: [(String, TimeInterval, TimeInterval)] = [
@@ -144,6 +154,28 @@ enum DemoData {
             session("Lorem ipsum docs", "docs", .idle, minutes: 95),
         ]
     }
+
+    // MARK: Health
+
+    static func wellbeing(now: Date = Date()) -> WellbeingStore.Day {
+        WellbeingStore.Day(start: now, breaks: 4, water: 5, mindful: 3)
+    }
+
+    static let sinceBreak: TimeInterval = 37 * 60
+
+    // MARK: This Mac
+
+    static let system = SystemMonitor.Reading(cpu: 0.24, memoryUsed: 9.6 * 1_073_741_824, memoryTotal: 16 * 1_073_741_824,
+                                              diskFree: 212e9, diskTotal: 494e9)
+
+    /// (made-up app, seconds in front today)
+    static let appTime: [(String, TimeInterval)] = [
+        ("Sample Editor", 2 * 3600 + 14 * 60),
+        ("Example Browser", 1 * 3600 + 22 * 60),
+        ("Demo Mail", 41 * 60),
+        ("Placeholder Chat", 26 * 60),
+        ("Imaginary Sketch", 12 * 60),
+    ]
 
     // MARK: Battery
 

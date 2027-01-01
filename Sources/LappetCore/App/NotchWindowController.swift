@@ -134,6 +134,8 @@ final class NotchWindowController {
                     self.services.notes.refreshReminders()
                     self.services.weather.refreshIfStale()
                     self.services.claude.refresh()
+                    self.services.sound.refresh()
+                    self.services.appTime.refresh()
                 } else {
                     if self.vm.tab == .sessions { self.services.claude.markSeen() }
                     self.giveBackKeyboard()
@@ -151,7 +153,8 @@ final class NotchWindowController {
             s.hud.$event.map { _ in () }.eraseToAnyPublisher(),
             s.headphones.$connected.map { _ in () }.eraseToAnyPublisher(),
             s.calendar.$entries.map { _ in () }.eraseToAnyPublisher(),
-            s.claude.$unseen.map { _ in () }.eraseToAnyPublisher()
+            s.claude.$unseen.map { _ in () }.eraseToAnyPublisher(),
+            s.wellbeing.$reminderUntil.map { _ in () }.eraseToAnyPublisher()
         )
         .receive(on: RunLoop.main)
         .sink { [weak self] in self?.recomputeActivity() }
@@ -166,14 +169,28 @@ final class NotchWindowController {
         settings.$claudeSessions
             .removeDuplicates()
             .receive(on: RunLoop.main)
-            .sink { [weak self] enabled in
+            .sink { [weak self] enabled in self?.services.claude.update(enabled: enabled) }
+            .store(in: &bag)
+        settings.$appTime
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] enabled in self?.services.appTime.update(enabled: enabled) }
+            .store(in: &bag)
+        Publishers.CombineLatest3(settings.$claudeSessions, settings.$wellbeing, settings.$macWorkspace)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
                 guard let self else { return }
-                self.services.claude.update(enabled: enabled)
-                if !enabled && self.vm.tab == .sessions { self.vm.tab = .home }
-                // The sixth shortcut belongs to Lappet only while there is a sixth workspace.
-                self.hotKeys.register(count: self.settings.tabs.count)
+                let tabs = self.settings.tabs
+                if !tabs.contains(self.vm.tab) { self.vm.tab = .home }
+                // Lappet takes only as many shortcuts as there are workspaces.
+                self.hotKeys.register(count: tabs.count)
+                self.syncWindow(force: false)
             }
             .store(in: &bag)
+        // No break reminder in the middle of a meeting.
+        services.wellbeing.isBusy = { [weak self] in
+            self?.services.calendar.entries.contains { !$0.isAllDay && $0.isNow(Date()) } ?? false
+        }
 
         settings.$hideFromCapture
             .removeDuplicates()
@@ -250,7 +267,7 @@ final class NotchWindowController {
         let argument = parts.count > 1 ? parts[1] : ""
         switch verb {
         case "open":
-            // "open" or "open:<home|tray|clipboard|notes|timer|sessions>"
+            // "open" or "open:<home|tray|clipboard|notes|timer|sessions|health|mac>"
             guard let tab = argument.isEmpty ? NotchTab.home : NotchTab(rawValue: argument),
                   settings.tabs.contains(tab) else { break }
             vm.show(tab: tab, toggle: false)
@@ -287,6 +304,7 @@ final class NotchWindowController {
         case "charging": showCharging()
         case "timer": services.timers.start(name: L("Preview"), duration: 5)
         case "session": services.claude.preview()
+        case "break": services.wellbeing.showReminder()
         default: break
         }
     }
@@ -351,6 +369,11 @@ final class NotchWindowController {
                     MainActor.assumeIsolated { self?.recomputeActivity() }
                 }
             }
+        } else if settings.wellbeing, let until = s.wellbeing.reminderUntil, until > now {
+            next = .breakDue
+            DispatchQueue.main.asyncAfter(deadline: .now() + until.timeIntervalSince(now) + 0.1) { [weak self] in
+                MainActor.assumeIsolated { self?.recomputeActivity() }
+            }
         } else if settings.timerActivity && s.timers.hasRunning {
             next = .timer
         } else if settings.mediaActivity && info.hasContent && (playing || recentlyPlaying) {
@@ -412,6 +435,19 @@ final class NotchWindowController {
         let g = vm.geometry
         return NSRect(x: g.notchMidX - size.width / 2, y: g.screenFrame.maxY - size.height,
                       width: size.width, height: size.height)
+    }
+
+    /// The panel and, when it is open, the bar with the workspaces below it.
+    private func covers(_ point: NSPoint, margin: CGFloat) -> Bool {
+        Self.covers(point, shape: shapeRect(), dock: vm.showsDock ? vm.dockSize : nil, margin: margin)
+    }
+
+    nonisolated static func covers(_ point: NSPoint, shape: NSRect, dock: CGSize?, margin: CGFloat) -> Bool {
+        if shape.insetBy(dx: -margin, dy: -margin).contains(point) { return true }
+        guard let dock else { return false }
+        return NSRect(x: shape.midX - dock.width / 2, y: shape.minY - NotchViewModel.dockGap - dock.height,
+                      width: dock.width, height: dock.height)
+            .insetBy(dx: -margin, dy: -margin).contains(point)
     }
 
     private func installMonitors() {
@@ -483,17 +519,13 @@ final class NotchWindowController {
     }
 
     private func evaluate(_ point: NSPoint) {
-        let rect = shapeRect()
-        let inside = vm.isExpanded
-            ? rect.insetBy(dx: -10, dy: -10).contains(point)
-            : rect.insetBy(dx: -6, dy: -6).contains(point)
-        vm.pointer(inside: inside)
+        vm.pointer(inside: covers(point, margin: vm.isExpanded ? 12 : 6))
     }
 
     private func mouseDownElsewhere() {
         dragChangeCount = NSPasteboard(name: .drag).changeCount
         // Global monitors only see clicks in other apps, so this click was outside the notch.
-        if vm.isExpanded && !vm.dropMode && !shapeRect().contains(NSEvent.mouseLocation) {
+        if vm.isExpanded && !vm.dropMode && !covers(NSEvent.mouseLocation, margin: 0) {
             vm.collapse()
         }
     }
@@ -521,6 +553,11 @@ struct Services {
     let weather: WeatherService
     let claude: ClaudeSessions
     let awake: KeepAwake
+    let wellbeing: WellbeingStore
+    let system: SystemMonitor
+    let appTime: AppUsageStore
+    let launcher: LauncherStore
+    let sound: SoundSwitches
 
     /// The one place that decides where the data comes from. Swap a source or a provider here.
     /// With `demo` every service that would read personal data gets sample content instead.
@@ -538,6 +575,11 @@ struct Services {
             converter: FileConverter(),
             weather: WeatherService(provider: OpenMeteoProvider(), demo: demo),
             claude: ClaudeSessions(settings: settings, demo: demo),
-            awake: KeepAwake(demo: demo))
+            awake: KeepAwake(demo: demo),
+            wellbeing: WellbeingStore(settings: settings, demo: demo),
+            system: SystemMonitor(demo: demo),
+            appTime: AppUsageStore(demo: demo),
+            launcher: LauncherStore(),
+            sound: SoundSwitches(demo: demo))
     }
 }

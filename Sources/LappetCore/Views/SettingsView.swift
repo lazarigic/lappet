@@ -75,6 +75,42 @@ struct SettingsView: View {
             }
 
             Section {
+                Picker(L("The day starts at"), selection: $settings.dayStart) {
+                    ForEach(0..<settings.dayEnd, id: \.self) { Text(verbatim: formatHour($0)).tag($0) }
+                }
+                Picker(L("The day ends at"), selection: $settings.dayEnd) {
+                    ForEach((settings.dayStart + 1)...23, id: \.self) { Text(verbatim: formatHour($0)).tag($0) }
+                }
+            } header: {
+                Text(L("Day on Home"))
+            }
+
+            Section {
+                Toggle(L("Show the Health workspace"), isOn: $settings.wellbeing)
+                if settings.wellbeing {
+                    Picker(L("Suggest a break"), selection: $settings.breakReminder) {
+                        Text(L("Off")).tag(0)
+                        ForEach([30, 45, 60, 90], id: \.self) { Text(L("After %lld min", $0)).tag($0) }
+                    }
+                }
+            } header: {
+                Text(L("Health"))
+            } footer: {
+                Text(L("Five minutes away from the keyboard count as a break. Lappet only looks at how long ago you last touched the Mac, and keeps today's numbers on this Mac."))
+            }
+
+            Section {
+                Toggle(L("Show the This Mac workspace"), isOn: $settings.macWorkspace)
+                if settings.macWorkspace {
+                    Toggle(L("Count the time per app"), isOn: $settings.appTime)
+                }
+            } header: {
+                Text(L("This Mac"))
+            } footer: {
+                Text(L("Lappet notes which app is in front and for how long, never what you do in it. Only today is kept, on this Mac. Turning it off deletes the list."))
+            }
+
+            Section {
                 Toggle(L("Show Claude Code sessions"), isOn: $settings.claudeSessions)
                 if settings.claudeSessions, claude.problem == .notInstalled {
                     Text(L("Claude Code was not found on this Mac"))

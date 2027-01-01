@@ -59,7 +59,7 @@ private struct SessionCard: View {
                         .foregroundStyle(sessionColor(session.status))
                         .frame(width: 14)
                     Text(session.name)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.white.opacity(session.status == .idle ? 0.6 : 0.95))
                         .lineLimit(1)
                 }
@@ -88,7 +88,7 @@ private struct SessionCard: View {
                 }
             }
             .padding(.horizontal, 11)
-            .frame(width: 206, alignment: .leading)
+            .frame(width: 265, alignment: .leading)
             .frame(maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)

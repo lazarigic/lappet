@@ -1,12 +1,12 @@
 #!/bin/bash
 # Regenerates the README media from the real app running in demo mode, so only sample data
 # is ever on screen: docs/home.png, tray.png, clipboard.png, notes.png, timer.png,
-# sessions.png and docs/demo.gif.
+# sessions.png, health.png, mac.png and docs/demo.gif.
 #
 #   scripts/capture.sh
 #
 # The terminal (or agent) that runs this needs the Screen Recording permission.
-# Quit Lappet first; keep the pointer away from the notch while it runs (about 30 seconds).
+# Quit Lappet first; keep the pointer away from the notch while it runs (about 45 seconds).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -14,8 +14,8 @@ cd "$ROOT"
 
 APP="$ROOT/build/Lappet.app"
 BIN="$APP/Contents/MacOS/Lappet"
-WIDTH=800
-HEIGHT=270
+WIDTH=1000
+HEIGHT=380
 
 if pgrep -x Lappet >/dev/null; then
     echo "✗ Lappet is running. Quit it first (menu bar icon > Quit Lappet)." >&2
@@ -35,7 +35,7 @@ sleep 5
 sleep 1
 
 echo "▸ Screenshots"
-for tab in home tray clipboard notes timer sessions; do
+for tab in home tray clipboard notes timer sessions health mac; do
     "$BIN" --send "open:$tab"
     sleep 1.6
     screencapture -x -R"$REGION" "docs/$tab.png"
@@ -44,10 +44,10 @@ done
 sleep 1.2
 
 echo "▸ Recording"
-build/record video "$REGION" 13 docs/demo.gif &
+build/record video "$REGION" 16 docs/demo.gif &
 RECORDER=$!
 sleep 1.4
-for tab in home tray clipboard notes timer sessions; do
+for tab in home tray clipboard notes timer sessions health mac; do
     "$BIN" --send "open:$tab"
     sleep 1.6
 done

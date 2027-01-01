@@ -462,7 +462,8 @@ final class HotKeys {
         }
         refs.compactMap { $0 }.forEach { UnregisterEventHotKey($0) }
         refs = []
-        let keyCodes = [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6]
+        let keyCodes = [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6,
+                        kVK_ANSI_7, kVK_ANSI_8]
         for index in 0..<min(count, keyCodes.count) {
             var ref: EventHotKeyRef?
             let id = EventHotKeyID(signature: OSType(0x4C505421), id: UInt32(index)) // 'LPT!'

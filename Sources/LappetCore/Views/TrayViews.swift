@@ -33,7 +33,7 @@ struct TrayView: View {
                                 TrayItemView(item: item, tray: tray, converter: converter)
                             }
                         }
-                        .padding(.vertical, 4)
+                        .frame(maxHeight: .infinity)
                     }
                 }
             }
@@ -103,7 +103,7 @@ struct TrayItemView: View {
             Image(nsImage: thumbnail ?? NSWorkspace.shared.icon(forFile: item.url.path))
                 .resizable()
                 .aspectRatio(contentMode: .fit)
-                .frame(width: 50, height: 50)
+                .frame(width: 96, height: 96)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay {
                     if converter.busy.contains(item.url.path) {
@@ -114,12 +114,12 @@ struct TrayItemView: View {
                     }
                 }
             Text(item.name)
-                .font(.system(size: 10))
+                .font(.system(size: 11))
                 .lineLimit(2)
                 .truncationMode(.middle)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.85))
-                .frame(width: 74, height: 26, alignment: .top)
+                .frame(width: 108, height: 30, alignment: .top)
         }
         .padding(6)
         .background(
@@ -167,7 +167,7 @@ struct TrayItemView: View {
         }
         .help(item.url.path)
         .task(id: item.id) {
-            let request = QLThumbnailGenerator.Request(fileAt: item.url, size: CGSize(width: 100, height: 100),
+            let request = QLThumbnailGenerator.Request(fileAt: item.url, size: CGSize(width: 192, height: 192),
                                                        scale: 2, representationTypes: .thumbnail)
             if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) {
                 thumbnail = rep.nsImage
@@ -323,7 +323,7 @@ struct ClipCard: View {
             Text(item.text.trimmingCharacters(in: .whitespacesAndNewlines))
                 .font(.system(size: 11))
                 .foregroundStyle(.white.opacity(0.88))
-                .lineLimit(6)
+                .lineLimit(12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             HStack {
                 Text(copied ? L("Copied ✓") : item.date.formatted(.relative(presentation: .named, unitsStyle: .abbreviated)))
@@ -341,7 +341,7 @@ struct ClipCard: View {
             }
         }
         .padding(10)
-        .frame(width: 150)
+        .frame(width: 155)
         .frame(maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)

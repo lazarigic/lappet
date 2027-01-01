@@ -3,7 +3,8 @@
 Guidance for coding agents (and people) changing Lappet. Read this before you edit.
 
 Lappet is a macOS menu bar app: a borderless panel that sits over the MacBook notch and grows into
-a panel with five workspaces, plus an optional sixth (Claude Code sessions). Swift 5.10, SwiftUI inside AppKit, macOS 14 or later, no package
+a panel with up to eight workspaces, switched from a bar below it. Three are optional: Claude Code
+sessions, Health and This Mac. Swift 5.10, SwiftUI inside AppKit, macOS 14 or later, no package
 dependencies.
 
 ## Commands
@@ -36,7 +37,7 @@ To see a change:
 2. `open -n build/Lappet.app --args --demo --stage` (the stage is a plain backdrop over every
    screen, so nothing else on the desktop is visible)
 3. `build/Lappet.app/Contents/MacOS/Lappet --send open:<workspace>`
-4. `screencapture -x -R"$(build/record rect 800 270)" /tmp/lappet.png` and look at the image
+4. `screencapture -x -R"$(build/record rect 1000 380)" /tmp/lappet.png` and look at the image
    (`swiftc -O scripts/record.swift -o build/record` builds that tool; it needs Screen Recording
    permission for your terminal)
 5. `build/Lappet.app/Contents/MacOS/Lappet --send quit`
@@ -68,10 +69,16 @@ Sources/LappetCore/
     FileConverter.swift       image/video/audio conversion
     ClaudeSessions.swift      the list from `claude agents --json`, what is news, going to a session
     KeepAwake.swift           the keep-awake power assertion
+    Wellbeing.swift           breaks, water and quiet minutes, break reminder, breathing
+    MacActivity.swift         SystemMonitor (processor, memory, disk), AppUsageStore (time per app)
+    HomeTools.swift           LauncherStore, SoundSwitches (mute), ScreenSwitch, DayProgress
   Views/
     NotchRootView.swift       root view, closed-notch live activities, small shared views
-    ExpandedView.swift        header (tabs, weather, battery, pin, settings) and the workspace switch
-    HomeView.swift            music card, calendar card, mirror, weather views
+    ExpandedView.swift        header (title, weather, battery, pin, settings) and the workspace switch
+    DockBar.swift             the bar with the workspaces below the panel, the panel's background
+    HomeView.swift            the dashboard: eight cells in two rows
+    MirrorWeatherViews.swift  camera mirror and the small weather views
+    HealthMacViews.swift      the Health and This Mac workspaces
     TrayViews.swift           tray, drop targets, clipboard
     NotesTimerViews.swift     notes, tasks, timers, Pomodoro
     SessionsView.swift        Claude Code sessions, in the panel and beside the closed notch
@@ -139,13 +146,13 @@ A workspace is a tab in the open panel. Example: a "Links" workspace.
    Symbol in `symbol`. The tab bar, the status bar menu, the `open:<name>` command and the
    ⌃⌘number shortcut all come from `NotchTab.allCases`, filtered by `AppSettings.tabs`, which is
    where a workspace that can be turned off is left out. (`HotKeys` in `SystemHUD.swift` has key
-   codes for six tabs; add more there if you pass six.)
+   codes for eight tabs; add more there if you pass eight, and check that the bar still fits.)
 2. If it has state, write a service: an `@MainActor final class LinksStore: ObservableObject` in
    `Services/`, with `init(demo: Bool)`. Add it to the `Services` struct and to `Services.make` in
    `NotchWindowController.swift`.
 3. Write the view in `Views/`, for example `struct LinksView: View` taking
    `@ObservedObject var links: LinksStore`. Wrap content in `Card { … }` to match the other
-   workspaces. The content area is about 644 by 152 points; the panel size is
+   workspaces. The content area is about 816 by 224 points; the panel size is
    `NotchViewModel.expandedBody`.
 4. `Views/ExpandedView.swift`: add `case .links: LinksView(links: services.links)` to the switch.
 5. Add sample content to `DemoData` and use it when `demo` is true.
@@ -230,7 +237,8 @@ some condition is true.
    `NotchViewModel.activitySide` (points on each side of the notch; existing ones use about 48 to 118).
 2. `App/NotchWindowController.swift`, `recomputeActivity()`: add a branch that sets
    `next = .yourCase` when it should show. The `if`/`else if` order is the priority: volume and
-   brightness first, then headphones, charging, Claude Code sessions, timers, music, meeting.
+   brightness first, then headphones, charging, Claude Code sessions, break reminder, timers, music,
+   meeting.
 3. In `bind()`, add the publisher that changes your condition to the `Publishers.MergeMany` list,
    so `recomputeActivity()` runs when it changes. For something short-lived, copy `showCharging()`:
    set an end date, recompute, and recompute again when it has passed.
@@ -326,6 +334,9 @@ fallback.
   update breaks it, the fix is in `Helper/LappetMediaBridge.m`; check
   [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) for how others adapted.
   The same goes for brightness (`DisplayServices` in `SystemHUD.swift`).
+* **The open area is two shapes.** The panel and the bar below it count as one for the pointer
+  (`NotchWindowController.covers`), so moving between them does not close the panel. Every
+  workspace has the same size, so the bar never moves under the pointer.
 * **The window is bigger than the shape.** The panel window grows at once and shrinks after the
   closing animation (`syncWindow`). Pointer tracking uses `shapeRect()`, not the window frame.
 * **Claude Code sessions.** Status comes only from `claude agents --json`, which is documented.

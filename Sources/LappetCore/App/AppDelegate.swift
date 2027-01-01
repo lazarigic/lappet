@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         services.media.stop()
         services.notes.flush()
+        services.appTime.flush()
         DiskStore.finish()
     }
 

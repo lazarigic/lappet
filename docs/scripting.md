@@ -11,7 +11,7 @@ The running app accepts commands, so a script, a shortcut or another tool can dr
 | Command | Effect |
 | --- | --- |
 | `open` | Opens the panel on Home. |
-| `open:home`, `open:tray`, `open:clipboard`, `open:notes`, `open:timer`, `open:sessions` | Opens that workspace (Sessions only while it is on in Settings). |
+| `open:home`, `open:tray`, `open:clipboard`, `open:notes`, `open:timer`, `open:sessions`, `open:health`, `open:mac` | Opens that workspace (the last three only while they are on in Settings). |
 | `close` | Closes the panel. |
 | `toggle` | Opens or closes it. |
 | `timer:10` | Starts a 10 minute timer. |
@@ -20,6 +20,7 @@ The running app accepts commands, so a script, a shortcut or another tool can dr
 | `connect:calendar`, `connect:reminders` | Starts the matching permission request. |
 | `preview:headphones`, `preview:charging` | Shows that live indicator for a few seconds, to see how it looks. |
 | `preview:session` | In demo mode, shows the indicator of a waiting Claude Code session. |
+| `preview:break` | Shows the break reminder beside the notch. |
 | `preview:timer` | Starts a real five second timer, so you see the countdown and then the panel that opens with a sound when it ends. |
 | `quit` | Quits Lappet. |
 

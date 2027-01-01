@@ -12,9 +12,7 @@ struct NotchRootView: View {
         let shape = NotchShape(topRadius: vm.topRadius, bottomRadius: vm.bottomRadius)
         VStack(spacing: 0) {
             ZStack(alignment: .top) {
-                shape
-                    .fill(Color.black)
-                    .shadow(color: .black.opacity(vm.isExpanded ? 0.55 : 0), radius: 16, x: 0, y: 8)
+                PanelBackground(shape: shape, open: vm.isExpanded)
 
                 ZStack(alignment: .top) {
                     if vm.isExpanded {
@@ -46,6 +44,14 @@ struct NotchRootView: View {
                     vm.endDropMode(showTray: true)
                 }
                 return true
+            }
+            if vm.showsDock {
+                DockBar(vm: vm)
+                    .padding(.top, NotchViewModel.dockGap)
+                    .transition(.asymmetric(
+                        insertion: .opacity.combined(with: .offset(y: -18))
+                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.1)),
+                        removal: .opacity.animation(.easeIn(duration: 0.08))))
             }
             Spacer(minLength: 0)
         }
@@ -120,6 +126,10 @@ struct CollapsedActivityView: View {
                 .foregroundStyle(.green)
         case .session:
             SessionLeading(claude: services.claude)
+        case .breakDue:
+            Image(systemName: "figure.walk")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.mint)
         case .none:
             EmptyView()
         }
@@ -141,6 +151,11 @@ struct CollapsedActivityView: View {
             MeetingTrailing(calendar: services.calendar)
         case .session:
             SessionTrailing(claude: services.claude)
+        case .breakDue:
+            Text(L("Break"))
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(.mint)
+                .lineLimit(1)
         case .none:
             EmptyView()
         }

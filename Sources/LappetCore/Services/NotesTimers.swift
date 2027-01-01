@@ -463,6 +463,7 @@ final class TimerStore: ObservableObject {
     init(settings: AppSettings, demo: Bool = false) {
         self.settings = settings
         guard demo else { return }
+        draftMinutes = DemoData.draftMinutes
         let now = Date()
         timers = DemoData.timers.map { name, duration, left in
             Countdown(name: name, duration: duration, endDate: now.addingTimeInterval(left), pausedRemaining: left)

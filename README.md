@@ -4,7 +4,7 @@
 
 # Lappet
 
-A panel around the MacBook notch for music, meetings, files, clipboard, notes and timers.
+A panel around the MacBook notch for music, meetings, files, clipboard, notes, timers and breaks.
 
 <a href="https://github.com/lazarigic/lappet/releases/latest/download/Lappet.zip"><img src="docs/download.svg" width="240" height="64" alt="Download for macOS"></a>
 
@@ -80,13 +80,23 @@ again.
 
 ![Home workspace](docs/home.png)
 
+Two rows with the things you look at most. The workspaces are in the bar below the panel.
+
 * **Now playing.** Title, artist, artwork, a progress bar you can drag, and previous, play/pause
   and next. Works with any app that reports to the system's Now Playing (Music, Spotify,
   browsers).
-* **Today.** The rest of today's events from the Calendar app, with a green button that joins the
-  call when the event has a Google Meet, Zoom, Teams or Webex link. Current weather beside the
-  date, and the next hours when the day is free.
-* **Mirror.** A live camera preview to check how you look before a call.
+* **Agenda.** The next hours from the Calendar app on a strip, how long until the next meeting, and
+  a green button that joins the call when the event has a Google Meet, Zoom, Teams or Webex link.
+  On a free day you get the weather for the next hours instead.
+* **Tasks.** The first three from Notes. Click the circle to finish one.
+* **Weather.** Now, today's high and low, and the chance of rain.
+* **The day.** How much is left of it. Set when your day starts and ends in Settings.
+* **Apps.** Up to eight apps to open with a click. Add one with the plus, remove one with a right
+  click.
+* **Switches.** Mute the microphone or the sound for the whole Mac, open the mirror (a live camera
+  preview to check how you look before a call), keep the Mac awake, hide Lappet from screen sharing,
+  or turn the screen off.
+* **Timer.** Drag the ruler to the minutes you need and press play.
 
 ### Pomodoro and timers
 
@@ -124,6 +134,24 @@ A few quick notes and a task list. Tasks stay on the Mac until you connect Remin
 they live in a Reminders list named Lappet, so they also show up on your other devices when your
 Reminders sync through iCloud. If you already have a list with that name, Lappet uses it.
 
+### Health
+
+![Health workspace with sample numbers](docs/health.png)
+
+Three rings for today: breaks, glasses of water and quiet minutes. Five minutes away from the
+keyboard count as a break, or press "Take 5 min" to start one. The circle on the right guides one
+minute of slow breathing. After an hour without a break a small reminder shows beside the closed
+notch for a minute; it waits while you are in a meeting. Change the hour, or turn the reminder or the
+whole workspace off, in Settings. This is a nudge for desk days, not medical advice, and it does not
+read Apple Health.
+
+### This Mac
+
+![This Mac workspace with sample numbers](docs/mac.png)
+
+Processor, memory and disk at a glance. If you turn on "Count the time per app", it also shows
+which apps were in front today and for how long.
+
 ### Claude Code sessions
 
 ![Sessions workspace with sample sessions](docs/sessions.png)
@@ -142,7 +170,7 @@ setting.
 While the panel is closed, small live indicators appear on both sides of the notch: the artwork and
 level bars of what is playing, the time left on a timer, volume and brightness when you change
 them, headphones when they connect, the charger when you plug it in, and a countdown when a meeting
-starts in less than ten minutes. With Claude Code sessions on, the one that needs you shows here too.
+starts in less than ten minutes, and a reminder to take a break. With Claude Code sessions on, the one that needs you shows here too.
 Each can be turned off in Settings.
 
 ### Private on calls, awake when needed
@@ -150,7 +178,7 @@ Each can be turned off in Settings.
 * **Hide from screen sharing.** Turn on "Hide Lappet from screen sharing and recordings" in Settings
   and the panel stays visible to you but not in video calls, recordings or screenshots. The menu bar
   icon and the Settings window are not hidden.
-* **Keep awake.** The cup button in the panel (also in the menu bar icon's menu) stops the Mac from
+* **Keep awake.** The cup button in the panel (Awake on Home, also in the menu bar icon's menu) stops the Mac from
   falling asleep on its own while something long is running. The screen may still turn off and lock,
   and closing the lid still puts the Mac to sleep. It ends when you click it again, quit Lappet, or
   get down to 20% on battery.
@@ -159,8 +187,8 @@ Each can be turned off in Settings.
 
 * Hover over the notch to open it, or click it if you choose "On click" in Settings.
 * Two-finger swipe on the closed notch: left or right changes the track, down opens the panel.
-* ⌃⌘1 to ⌃⌘5 open Home, Tray, Clipboard, Notes and Timer from anywhere, and ⌃⌘6 opens Sessions when
-  it is on.
+* The bar below the panel switches workspaces. ⌃⌘1, ⌃⌘2 and so on open them from anywhere, in the
+  order of the bar; point at an icon to see its name and shortcut.
 * The menu bar icon has the same shortcuts, Settings and Quit.
 
 ## Requirements
@@ -180,7 +208,7 @@ weather). Everything else waits until you click the feature.
 | Location (while in use) | Weather for where you are. The position is rounded to about 10 km before it is used. | At first launch, while weather is on. Not needed if you type a city in Settings or turn weather off. |
 | Calendar (full access) | Reading today's events for Home and for the meeting countdown. Lappet never changes events. | When you click Connect Calendar. |
 | Reminders (full access) | Keeping your tasks in one Reminders list named Lappet, created when there is none. No other list is read or changed. | When you click the cloud icon on Notes, or Connect in Settings. |
-| Camera | The Mirror tile. Nothing is recorded or sent. | The first time you click Mirror. |
+| Camera | The mirror on Home. Nothing is recorded or sent. | The first time you click Mirror. |
 | Accessibility | Only for the option "Hide the system overlay": Lappet then handles the volume and brightness keys itself, so only its own indicator shows. | When you turn that option on. Off by default. |
 
 Lappet does not ask for Screen Recording, Full Disk Access, Contacts or Automation.
@@ -193,6 +221,13 @@ A few things need no permission but are worth knowing:
   whether files in `~/.claude/sessions` have changed (the dates, not the contents) and then asks
   `claude agents --json` for the list: session names, folders and status. It keeps the list in
   memory only, and it does not read your conversations.
+* **Health.** While the workspace is on, Lappet checks four times a minute how long ago the keyboard,
+  mouse or trackpad was last used. It does not see what you typed or clicked.
+* **Time per app.** Only after you turn it on. Lappet then notes every ten seconds which app is in
+  front, never a window title or what you do there. It keeps today only, and turning it off deletes
+  the list.
+* **Microphone switch.** Lappet sets the microphone's system mute switch; it never listens. The
+  microphone stays muted after Lappet quits, until it is turned on again.
 * **Login item.** "Open Lappet at login" in Settings adds it to your login items. It is off until
   you turn it on.
 * **Headphone battery.** Read by running the system's own `system_profiler` tool.
@@ -226,7 +261,9 @@ any other reminder, through whichever account your Reminders use (iCloud for mos
 | --- | --- |
 | Notes, and tasks while Reminders is not connected | `~/Library/Application Support/Lappet/notes.json` |
 | Clipboard history | `~/Library/Application Support/Lappet/clipboard.json` |
-| Settings, the tray's file list, the last rounded position | macOS preferences under `com.lazarigic.Lappet` |
+| Today's breaks, water and quiet minutes | `~/Library/Application Support/Lappet/wellbeing.json` |
+| Today's time per app, while it is on | `~/Library/Application Support/Lappet/app-time.json` |
+| Settings, the tray's file list, the apps on Home, the last rounded position | macOS preferences under `com.lazarigic.Lappet` |
 | Tasks, once Reminders is connected | The Lappet list in Reminders |
 
 These files are plain, unencrypted JSON, readable by anything that runs as you. Keep that in mind

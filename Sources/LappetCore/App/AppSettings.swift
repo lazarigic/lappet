@@ -21,6 +21,12 @@ final class AppSettings: ObservableObject {
         static let sessionActivity = "sessionActivity"
         static let hideFromCapture = "hideFromCapture"
         static let keepAwakeButton = "keepAwakeButton"
+        static let wellbeing = "wellbeing"
+        static let breakReminder = "breakReminder"
+        static let macWorkspace = "macWorkspace"
+        static let appTime = "appTime"
+        static let dayStart = "dayStart"
+        static let dayEnd = "dayEnd"
     }
 
     private let defaults = AppDefaults.store
@@ -41,6 +47,16 @@ final class AppSettings: ObservableObject {
     @Published var sessionActivity: Bool { didSet { defaults.set(sessionActivity, forKey: Key.sessionActivity) } }
     @Published var hideFromCapture: Bool { didSet { defaults.set(hideFromCapture, forKey: Key.hideFromCapture) } }
     @Published var keepAwakeButton: Bool { didSet { defaults.set(keepAwakeButton, forKey: Key.keepAwakeButton) } }
+    /// The Health workspace.
+    @Published var wellbeing: Bool { didSet { defaults.set(wellbeing, forKey: Key.wellbeing) } }
+    /// Minutes at the keyboard before a break is suggested. 0 turns the reminder off.
+    @Published var breakReminder: Int { didSet { defaults.set(breakReminder, forKey: Key.breakReminder) } }
+    /// The This Mac workspace.
+    @Published var macWorkspace: Bool { didSet { defaults.set(macWorkspace, forKey: Key.macWorkspace) } }
+    /// Counting the time per app. Off until you turn it on.
+    @Published var appTime: Bool { didSet { defaults.set(appTime, forKey: Key.appTime) } }
+    @Published var dayStart: Int { didSet { defaults.set(dayStart, forKey: Key.dayStart) } }
+    @Published var dayEnd: Int { didSet { defaults.set(dayEnd, forKey: Key.dayEnd) } }
     @Published private(set) var launchAtLogin: Bool
 
     private init() {
@@ -60,6 +76,12 @@ final class AppSettings: ObservableObject {
             Key.sessionActivity: true,
             Key.hideFromCapture: false,
             Key.keepAwakeButton: true,
+            Key.wellbeing: true,
+            Key.breakReminder: 60,
+            Key.macWorkspace: true,
+            Key.appTime: RunMode.isDemo,
+            Key.dayStart: 9,
+            Key.dayEnd: 17,
         ])
         openOnHover = defaults.bool(forKey: Key.openOnHover)
         haptics = defaults.bool(forKey: Key.haptics)
@@ -76,12 +98,25 @@ final class AppSettings: ObservableObject {
         sessionActivity = defaults.bool(forKey: Key.sessionActivity)
         hideFromCapture = defaults.bool(forKey: Key.hideFromCapture)
         keepAwakeButton = defaults.bool(forKey: Key.keepAwakeButton)
+        wellbeing = defaults.bool(forKey: Key.wellbeing)
+        breakReminder = defaults.integer(forKey: Key.breakReminder)
+        macWorkspace = defaults.bool(forKey: Key.macWorkspace)
+        appTime = defaults.bool(forKey: Key.appTime)
+        dayStart = defaults.integer(forKey: Key.dayStart)
+        dayEnd = defaults.integer(forKey: Key.dayEnd)
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
 
     /// The workspaces that are turned on, in tab order.
     var tabs: [NotchTab] {
-        NotchTab.allCases.filter { $0 != .sessions || claudeSessions }
+        NotchTab.allCases.filter { tab in
+            switch tab {
+            case .sessions: return claudeSessions
+            case .health: return wellbeing
+            case .mac: return macWorkspace
+            default: return true
+            }
+        }
     }
 
     /// Turned on from Settings; Lappet never adds itself to the login items on its own.

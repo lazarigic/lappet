@@ -156,7 +156,7 @@ private struct RemindersBadge: View {
     }
 }
 
-private struct TodoRow: View {
+struct TodoRow: View {
     let todo: NotesStore.Todo
     @ObservedObject var notes: NotesStore
     @State private var hovering = false
@@ -275,7 +275,7 @@ private struct NewTimerCard: View {
 
     var body: some View {
         Card {
-            VStack(spacing: 6) {
+            VStack(spacing: 14) {
                 HStack {
                     Text(L("New timer"))
                         .font(.system(size: 11, weight: .semibold))
@@ -286,7 +286,7 @@ private struct NewTimerCard: View {
                     SmallIcon(symbol: "minus", help: L("Less")) { timers.adjustDraft(by: -1) }
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Text(verbatim: "\(timers.draftMinutes)")
-                            .font(.system(size: 30, weight: .bold, design: .rounded))
+                            .font(.system(size: 42, weight: .bold, design: .rounded))
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(timers.draftMinutes)))
                             .animation(.snappy, value: timers.draftMinutes)
@@ -294,7 +294,7 @@ private struct NewTimerCard: View {
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(.white.opacity(0.5))
                     }
-                    .frame(minWidth: 76)
+                    .frame(minWidth: 96)
                     .overlay(ScrollCatcher { step in timers.adjustDraft(by: step) })
                     .help(L("Scroll to change the minutes"))
                     SmallIcon(symbol: "plus", help: L("More")) { timers.adjustDraft(by: 1) }
@@ -396,34 +396,14 @@ private struct PomodoroCard: View {
 
     var body: some View {
         Card {
-            HStack(spacing: 10) {
-                TimelineView(.periodic(from: .now, by: 0.5)) { context in
-                    let p = timers.pomodoro
-                    let remaining = p.remaining(at: context.date)
-                    let total = p.phase.minutes * 60
-                    let fraction = total > 0 ? remaining / total : 0
-                    ZStack {
-                        Circle().stroke(Color.white.opacity(0.12), lineWidth: 5)
-                        Circle()
-                            .trim(from: 0, to: min(1, max(0, fraction)))
-                            .stroke(tint(p.phase), style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                            .animation(.linear(duration: 0.5), value: fraction)
-                        Text(formatClock(remaining))
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                    }
-                    .frame(width: 78, height: 78)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(L("Pomodoro"))
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+            VStack(spacing: 8) {
+                HStack {
                     Text(timers.pomodoro.phase.title)
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(tint(timers.pomodoro.phase))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
+                    Spacer(minLength: 4)
                     HStack(spacing: 4) {
                         ForEach(1...4, id: \.self) { i in
                             Circle()
@@ -431,13 +411,32 @@ private struct PomodoroCard: View {
                                 .frame(width: 6, height: 6)
                         }
                     }
-                    Spacer(minLength: 0)
-                    HStack(spacing: 2) {
-                        SmallIcon(symbol: timers.pomodoro.isRunning ? "pause.fill" : "play.fill",
-                                  help: timers.pomodoro.isRunning ? L("Pause") : L("Start")) { timers.togglePomodoro() }
-                        SmallIcon(symbol: "forward.end.fill", help: L("Skip phase")) { timers.skipPhase() }
-                        SmallIcon(symbol: "arrow.counterclockwise", help: L("Reset")) { timers.resetPomodoro() }
+                }
+                .help(L("Pomodoro"))
+                TimelineView(.periodic(from: .now, by: 0.5)) { context in
+                    let p = timers.pomodoro
+                    let remaining = p.remaining(at: context.date)
+                    let total = p.phase.minutes * 60
+                    let fraction = total > 0 ? remaining / total : 0
+                    ZStack {
+                        Circle().stroke(Color.white.opacity(0.12), lineWidth: 8)
+                        Circle()
+                            .trim(from: 0, to: min(1, max(0, fraction)))
+                            .stroke(tint(p.phase), style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .animation(.linear(duration: 0.5), value: fraction)
+                        Text(formatClock(remaining))
+                            .font(.system(size: 24, weight: .bold, design: .rounded))
+                            .monospacedDigit()
                     }
+                    .padding(4)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                HStack(spacing: 14) {
+                    SmallIcon(symbol: timers.pomodoro.isRunning ? "pause.fill" : "play.fill",
+                              help: timers.pomodoro.isRunning ? L("Pause") : L("Start")) { timers.togglePomodoro() }
+                    SmallIcon(symbol: "forward.end.fill", help: L("Skip phase")) { timers.skipPhase() }
+                    SmallIcon(symbol: "arrow.counterclockwise", help: L("Reset")) { timers.resetPomodoro() }
                 }
             }
         }

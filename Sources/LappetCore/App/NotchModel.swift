@@ -37,7 +37,7 @@ struct NotchGeometry: Equatable {
 }
 
 enum NotchTab: String, CaseIterable, Identifiable {
-    case home, tray, clipboard, notes, timer, sessions
+    case home, tray, clipboard, notes, timer, sessions, health, mac
     var id: String { rawValue }
 
     var title: String {
@@ -48,6 +48,8 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .notes: return L("Notes")
         case .timer: return L("Timer")
         case .sessions: return L("Sessions")
+        case .health: return L("Health")
+        case .mac: return L("This Mac")
         }
     }
 
@@ -59,13 +61,15 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .notes: return "note.text"
         case .timer: return "timer"
         case .sessions: return "terminal.fill"
+        case .health: return "heart.fill"
+        case .mac: return "cpu.fill"
         }
     }
 }
 
 /// What is shown on both sides of the closed notch.
 enum LiveActivity: Equatable {
-    case none, media, charging, timer, hud, headphones, meeting, session
+    case none, media, charging, timer, hud, headphones, meeting, session, breakDue
 }
 
 @MainActor
@@ -102,6 +106,7 @@ final class NotchViewModel: ObservableObject {
         case .none: return 0
         case .media, .charging: return sideWidth
         case .timer, .meeting: return max(sideWidth, 66)
+        case .breakDue: return 76
         case .hud: return 100
         case .session: return 104
         case .headphones: return 118
@@ -113,11 +118,21 @@ final class NotchViewModel: ObservableObject {
     }
 
     var expandedBody: CGSize {
-        CGSize(width: 680, height: geometry.notchSize.height + 176)
+        CGSize(width: 860, height: geometry.notchSize.height + 250)
     }
 
+    /// The bar with the workspaces, below the open panel. It keeps its place in every workspace.
+    var dockSize: CGSize {
+        CGSize(width: CGFloat(settings.tabs.count) * DockBar.slot + 12, height: 46)
+    }
+
+    nonisolated static let dockGap: CGFloat = 8
+
+    /// Hidden while a file is dragged over the panel, so the drop targets are all there is.
+    var showsDock: Bool { isExpanded && !dropMode }
+
     var topRadius: CGFloat { isExpanded ? 14 : 6 }
-    var bottomRadius: CGFloat { isExpanded ? 28 : 10 }
+    var bottomRadius: CGFloat { isExpanded ? 34 : 10 }
 
     var bodySize: CGSize { isExpanded ? expandedBody : collapsedBody }
 
@@ -128,7 +143,8 @@ final class NotchViewModel: ObservableObject {
     /// Window size: room for the shadow when open, exactly the shape when closed.
     var windowSize: CGSize {
         if isExpanded {
-            return CGSize(width: expandedBody.width + 28 + 80, height: expandedBody.height + 44)
+            return CGSize(width: expandedBody.width + 28 + 80,
+                          height: expandedBody.height + Self.dockGap + dockSize.height + 30)
         }
         return CGSize(width: collapsedBody.width + 12, height: collapsedBody.height)
     }
